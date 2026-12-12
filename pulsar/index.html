@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08030f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pulsar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Pulsar Aktienradar</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="claude:search" content="Eine Aktien-App im Neon-Pink-Weltraumdesign: 15 Börsensektoren als Planeten einer Galaxie, je fünf führende US-Aktien mit KGV, KUV, KBV, PEG, Urteil unter-, fair oder überbewertet, Ausblick, Nachrichtenlinks und Risiken. Täglich aktualisierte Marktlage, Rangliste aller 75 Werte und Live-Analysen durch Claude auf Knopfdruck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: futuristisches Cockpit, verspielt aber präzise wie ein Börsenterminal
+   IDEA: ein Sternenkarten-Radar – jeder Sektor ist ein Planet im Orbit um den Markt
+   PICTURE: SVG-Galaxie mit 15 Planeten auf drei Bahnen, Größe = Börsenwert, Farbe = Bewertung
+   COLOUR and TYPE: Tiefraum-Violettschwarz, Neon-Pink führt, Cyan = günstig, Violett = fair; Orbitron + Space Grotesk
+   LAYOUT: Lage oben, Galaxie + Sektorbriefing, dann 5 Aktienkarten, Rangliste, Methodik */
+:root{color-scheme:dark;--bg:#08030f;--bg2:#140822;--card:rgba(32,12,52,.72);--line:rgba(255,64,200,.28);--ink:#f6e9ff;--mute:#b9a3cc;--pink:#ff2fb9;--pink2:#ff79d6;--cyan:#2ef2ff;--vio:#a77bff;--red:#ff4d6d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:radial-gradient(1200px 700px at 80% -10%,#3a0a4f 0,transparent 60%),radial-gradient(900px 600px at -10% 30%,#1b0a45 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+a{color:var(--pink2)}a:hover{color:#fff}
+h1,h2,h3{font-family:Orbitron,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,50px);font-weight:800}
+h2{font-size:clamp(22px,3vw,30px)}h3{font-size:19px}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1340px;margin:auto}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;padding:16px max(5vw,16px);border-bottom:1px solid var(--line);background:rgba(8,3,15,.7);backdrop-filter:blur(10px);position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:10px;font-family:Orbitron;font-weight:800;font-size:20px;letter-spacing:.04em}
+.logo svg{filter:drop-shadow(0 0 8px var(--pink))}
+.stamp{font-size:13px;color:var(--mute)}.stamp b{color:var(--cyan);font-weight:500}
+.glow{color:#fff;text-shadow:0 0 18px var(--pink),0 0 40px rgba(255,47,185,.5)}
+.lead{color:var(--mute);max-width:70ch;margin:12px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi .v{font-family:Orbitron;font-size:clamp(22px,3vw,30px);font-weight:800}
+.kpi .l{font-size:13px;color:var(--mute)}
+.lage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 0 40px rgba(255,47,185,.08) inset}
+.panel h3{margin-bottom:8px;color:var(--pink2)}
+.links{list-style:none;padding:0;margin:10px 0 0;font-size:14px}.links li{margin:6px 0}
+.links a{text-decoration:none;border-bottom:1px dotted var(--pink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+.fig{position:relative;aspect-ratio:1/1;max-height:640px;width:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.planet{cursor:pointer;outline:none}
+.planet text{font:600 13px "Space Grotesk";fill:#ead9ff;paint-order:stroke;stroke:#08030f;stroke-width:4px}
+.planet.on text{fill:#fff;font-weight:700}.planet:hover .b{filter:brightness(1.25)}
+.planet:focus-visible circle.b{stroke:#fff;stroke-width:3}
+.orb{fill:none;stroke:rgba(255,64,200,.22);stroke-dasharray:3 7}
+@media(prefers-reduced-motion:no-preference){.rays{animation:rot 60s linear infinite}.orb{animation:spin 30s linear infinite}.planet.on .halo{animation:pulse 2s ease-in-out infinite}.sun{animation:pulse 4s ease-in-out infinite}}
+@keyframes rot{to{transform:rotate(360deg)}}@keyframes spin{to{stroke-dashoffset:-200}}@keyframes pulse{50%{opacity:.35}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x proximity}
+.chip{flex:none;scroll-snap-align:start;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 14px;font:500 14px "Space Grotesk";cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--pink);color:#18001a;border-color:var(--pink);box-shadow:0 0 18px rgba(255,47,185,.6)}
+.chip:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.mini div{background:rgba(255,255,255,.04);border-radius:12px;padding:10px}
+.mini b{display:block;font-family:Orbitron;font-size:20px}.mini span{font-size:12px;color:var(--mute)}
+.btn{background:linear-gradient(90deg,var(--pink),#b14dff);color:#fff;border:0;border-radius:12px;padding:12px 18px;font:700 15px "Space Grotesk";cursor:pointer;min-height:44px;box-shadow:0 0 22px rgba(255,47,185,.45)}
+.btn.ghost{background:transparent;border:1px solid var(--pink);box-shadow:none}
+.btn[disabled]{opacity:.6;cursor:wait}
+.noai .ai{display:none!important}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.ch{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.rk{color:var(--pink2);font-size:15px}.rest{gap:6px}.rrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.04);border:1px solid transparent;border-radius:12px;color:var(--ink);font:14px 'Space Grotesk';padding:10px 12px;cursor:pointer;min-height:44px}.rrow:hover{border-color:var(--pink)}.rrow span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.tk{font-family:Orbitron;font-weight:800;font-size:22px}.nm{color:var(--mute);font-size:14px}
+.px{text-align:right;white-space:nowrap}.px b{font-size:20px}.up{color:var(--cyan)}.dn{color:var(--red)}
+.badge{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.b-unter{background:rgba(46,242,255,.15);color:var(--cyan);border:1px solid var(--cyan)}
+.b-fair{background:rgba(167,123,255,.15);color:#d4c2ff;border:1px solid var(--vio)}
+.b-ueber{background:rgba(255,77,109,.15);color:#ff9fb2;border:1px solid var(--red)}
+.m4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.m4 div{background:rgba(255,255,255,.04);border-radius:12px;padding:8px;font-size:12px;color:var(--mute)}
+.m4 b{display:block;color:var(--ink);font-size:17px;font-family:Orbitron}
+.skb{height:12px;border-radius:9px;background:rgba(255,255,255,.08);margin:6px 0 4px;overflow:hidden}.skb i{display:block;height:100%;border-radius:9px}.skl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--cyan))}
+.small{font-size:14px;color:var(--mute)}
+.risk{font-size:14px;border-left:3px solid var(--vio);padding-left:10px}
+.risk.hoch{border-color:var(--red)}.risk.niedrig{border-color:var(--cyan)}
+details summary{cursor:pointer;color:var(--pink2);font-weight:500;min-height:32px}
+.out{white-space:pre-wrap;font-size:15px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:8px}
+.out:empty{display:none}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+select{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:16px "Space Grotesk";min-height:44px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid rgba(255,64,200,.14);text-align:right;white-space:nowrap}
+th{color:var(--pink2);font-weight:500;cursor:pointer;position:sticky;top:0;background:var(--bg2)}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2),td:nth-child(3),th:nth-child(3){text-align:left}
+tbody tr{cursor:pointer}tbody tr:hover{background:rgba(255,47,185,.08)}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.hero,.lage{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#rgs .chip{font-weight:700}
+@media(max-width:600px){.planet text{display:none}.m4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.t10m{display:none;flex-direction:column;gap:10px}
+.mc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;cursor:pointer}
+.mc .r{font-family:Orbitron;font-weight:800;font-size:22px;grid-row:span 2}
+.mc .k{font-family:Orbitron;font-weight:800;font-size:17px}.mc .n{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc .s{text-align:right;font-family:Orbitron;font-weight:800;color:var(--cyan);font-size:18px}.mc .p{text-align:right;font-size:13px;color:var(--mute)}
+.mc .w{grid-column:1/-1;font-size:13px;color:var(--mute);border-top:1px solid rgba(255,64,200,.14);padding-top:6px;margin-top:4px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+.dep .big{font-size:clamp(26px,3.4vw,36px);font-weight:800}.dep .rule{color:var(--mute);font-size:13px;margin:0}
+.dep table{width:100%;font-size:13px}.dep td,.dep th{padding:5px 6px;text-align:right}.dep td:first-child,.dep th:first-child{text-align:left}
+.spark{width:100%;height:56px}.wait{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.wait span:last-child{color:var(--mute);text-align:right}
+.tag{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--line);margin-left:4px}
+.nav{display:none}
+@media(max-width:700px){
+ .band{padding:18px 14px}header.top{padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}.stamp{font-size:11.5px;width:100%}
+ .lead{font-size:15px}.kpi{padding:10px 12px}
+ #top10 .scroll{display:none}.t10m{display:flex}
+ #rangliste td:first-child,#rangliste th:first-child{position:sticky;left:0;background:var(--bg2);z-index:1}
+ #rangliste th:first-child{z-index:2}
+ .nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:9;background:rgba(8,3,15,.88);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 9px;color:var(--mute);text-decoration:none;font-size:11.5px;min-height:52px}
+ .nav a svg{width:22px;height:22px;stroke:var(--pink2);fill:none;stroke-width:1.8}
+ .nav a:active{color:#fff}
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ html{scroll-padding-top:110px}
+}
+.crb{display:flex;height:12px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.08);margin:6px 0 4px;gap:2px}.crb .rr{background:linear-gradient(90deg,#7a1030,var(--red))}.crb .cc{background:linear-gradient(90deg,var(--cyan),#9ffbff);box-shadow:0 0 12px var(--cyan)}
+.warn{font-size:13px;color:#ffd27a;background:rgba(255,190,60,.08);border:1px solid rgba(255,190,60,.35);border-radius:10px;padding:6px 10px;margin-top:8px}.planet text.wdot{font-size:13px;fill:#ffd27a;stroke:#08030f;stroke-width:3px;paint-order:stroke;display:block!important}
+</style>
+</head>
+<body class="noai">
+<canvas id="stars" aria-hidden="true"></canvas>
+<header class="top">
+  <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="6" fill="#ff2fb9"/><ellipse cx="15" cy="15" rx="14" ry="5" fill="none" stroke="#2ef2ff" stroke-width="1.6" transform="rotate(-25 15 15)"/></svg>PULSAR</div>
+  <div class="stamp" id="stamp">Lade Daten …</div>
+</header>
+
+<section class="band" id="start">
+  <h1>Der Markt als <span class="glow">Galaxie</span>: 15 Sektoren, 110 Aktien, jede bewertet</h1>
+  <p class="lead">Jeden Morgen um 5 Uhr frisch: Kennzahlen, Urteil unter-, fair- oder überbewertet, Nachrichten und Risiken. Tippe auf einen Planeten, um den Sektor zu öffnen: oben stehen die 5 am besten bewerteten Aktien, darunter der Rest. Die Monde um jeden Planeten sind diese Top 5, gefärbt nach Urteil.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="lage">
+    <div class="panel"><h3 id="lt">Marktlage</h3><p id="ltext" style="margin:0"></p><ul class="links" id="llinks"></ul></div>
+    <div class="panel"><h3>Ausblick</h3><p id="lout" style="margin:0"></p>
+      <div class="ai" style="margin-top:14px"><button class="btn ghost" id="mkt">Claude: Was heißt das für mich?</button><div class="out" id="mktout"></div></div></div>
+  </div>
+</section>
+
+<section class="band" id="top10">
+  <h2>Top 10 Kaufkandidaten</h2>
+  <p class="lead">Die am deutlichsten unterbewerteten Aktien mit Analystenrating Kauf oder Starker Kauf, ohne hohe Rechts-, Governance- oder Zollrisiken. Wird jeden Morgen neu berechnet. Keine Anlageberatung.</p>
+  <div class="tools" id="exf" role="toolbar" aria-label="Börse"><button class="chip" data-f="" aria-pressed="true">Alle Börsen</button><button class="chip" data-f="US" aria-pressed="false">US (NYSE/Nasdaq)</button><button class="chip" data-f="Xetra" aria-pressed="false">Xetra</button></div>
+  <div class="t10m" id="t10m"></div><div class="scroll"><table class="stack"><thead><tr><th scope="col">#</th><th scope="col">Aktie</th><th scope="col">Börse</th><th scope="col">Kurs</th><th scope="col">Fwd-KGV</th><th scope="col">PEG</th><th scope="col">Kursziel</th><th scope="col">Stärke</th><th scope="col">CRV</th><th scope="col">Warum günstig</th><th scope="col">Risiko</th></tr></thead><tbody id="t10"></tbody></table></div>
+</section>
+
+<section class="band" id="depots">
+  <h2>Spieldepots</h2>
+  <p class="lead">Zwei virtuelle Depots mit je 500 € Spielgeld, die streng nach Pulsars Bewertung handeln. Nur zum Ausprobieren, kein echtes Geld, keine Anlageberatung.</p>
+  <div class="dgrid" id="dep"></div>
+</section>
+
+<section class="band" id="galaxie">
+  <div class="hero">
+    <div>
+      <div class="fig"><svg id="gal" viewBox="0 0 640 640" role="group" aria-label="Sektor-Galaxie"></svg></div>
+      <div class="legend"><span><i class="dot" style="background:var(--cyan)"></i>überwiegend unterbewertet</span><span><i class="dot" style="background:var(--vio)"></i>gemischt / fair</span><span><i class="dot" style="background:var(--pink)"></i>überwiegend überbewertet</span><span>Größe = Börsenwert</span><span>Monde = Top 5</span></div>
+    </div>
+    <div>
+      <div class="chips" id="chips" role="toolbar" aria-label="Sektoren"></div>
+      <div class="panel" id="sek"></div>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="band" id="rangliste">
+  <h2>Alle 110 Aktien im Vergleich</h2>
+  <div class="tools">
+    <label class="small" for="flt">Urteil</label>
+    <select id="flt"><option value="">alle</option><option value="unter">unterbewertet</option><option value="fair">fair</option><option value="ueber">überbewertet</option></select>
+    <label class="small" for="fex">Börse</label><select id="fex"><option value="">alle</option><option value="US">US (NYSE/Nasdaq)</option><option value="Xetra">Xetra</option></select>
+    <span class="small">Spaltenkopf antippen zum Sortieren, Zeile antippen zum Öffnen.</span>
+  </div>
+  <div class="scroll" style="max-height:620px"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+
+<section class="band">
+  <footer class="panel">
+    <h3>So wird bewertet</h3>
+    <p><b>Gewinn je Aktie (EPS)</b> abgeleitet als Kurs/KGV, erwarteter EPS als Kurs/Forward-KGV. <b>KGV</b> Kurs/Gewinn je Aktie (unter 15 günstig, über 40 teuer). <b>KUV</b> Börsenwert/Umsatz, wichtig bei jungen Wachstumsfirmen. <b>KBV</b> Kurs/Buchwert, unter 1 heißt unter Substanzwert. <b>PEG</b> KGV geteilt durch erwartetes Gewinnwachstum, unter 1 ist attraktiv.</p>
+    <p><b>Stärke 1 bis 10:</b> zeigt innerhalb des Urteils, wie deutlich es ist. Unterbewertet 9/10 heißt sehr klar unterbewertet, überbewertet 2/10 nur knapp überbewertet, fair 10/10 genau im fairen Bereich. Das Urteil ist eine Punktwertung aus PEG, Forward-KGV, KUV, Abstand zum Analysten-Kursziel und Free-Cashflow-Rendite. Unterbewertet bedeutet: günstig gemessen an diesen Zahlen, nicht automatisch ein Kauf. Rechts- und Governance-Risiken stehen getrennt daneben und können ein günstiges Urteil entwerten.</p>
+    <p><b>Chance-Risiko-Verhältnis (CRV):</b> Chance ist der Abstand zum Analysten-Kursziel. Das Risiko ist ein geschätzter möglicher Rückschlag: 10 % Grundrisiko, mehr bei hohem oder mittlerem Rechts-, Governance- oder Zollrisiko, bei Überbewertung, hohem KGV oder KUV, negativem Free Cashflow und starken Kursschwankungen. CRV = Chance geteilt durch Risiko. Ab 2 ist das Verhältnis gut, unter 1 überwiegt das Risiko. Gegenwind oder Rückenwind aus verbundenen Sektoren (etwa Zinsen für Immobilien, KI-Rechenzentren für Stromerzeuger, Zölle für Autobauer) erhöht oder senkt das Risiko etwas. Das Risiko ist eine Schätzung, kein Verlustlimit.</p>
+    <p><b>Spieldepots:</b> Long/Short kauft die 10 Top-Kaufkandidaten und wettet gegen die 10 am stärksten überbewerteten Aktien, jeden Montag neu. Bei einer Short-Position gewinnt das Depot, wenn der Kurs fällt. Top 5 halten kauft die 5 besten unterbewerteten Kaufkandidaten erst, wenn der Kurs wieder über dem 20-Tage-Schnitt liegt und der RSI (Relative Stärke, 0 bis 100) zwischen 40 und 70 steht, und hält sie, bis sie nicht mehr unterbewertet sind. Werte in Euro, Dollar-Kurse umgerechnet. Ohne Gebühren und Steuern.</p>
+    <p>Auswahl: die führenden US-Werte je Sektor plus die passenden deutschen Aktien (DAX sowie Hensoldt, Renk, Aixtron, SUSS, Nemetschek, LEG). Top 5 heißt: die 5 am besten bewerteten im Sektor, egal woher. Kurse in der Handelswährung ($ bzw. € auf Xetra). Daten: <span id="src"></span>. Claude-Analysen nutzen die Daten dieser Seite und Claudes Wissen, keine Live-Websuche. Keine Anlageberatung.</p>
+  </footer>
+</section>
+
+<nav class="nav" aria-label="Schnellnavigation">
+<a href="#start"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Lage</a>
+<a href="#top10"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Top 10</a>
+<a href="#depots"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2M3 12h18"/></svg>Depots</a>
+<a href="#galaxie"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/></svg>Galaxie</a>
+<a href="#rangliste"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Liste</a>
+</nav>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>/^https:\/\//.test(u)?u:'#';
+const nf=(v,d=1)=>v==null?'–':Number(v).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=v=>v==null?'–':(v>0?'+':'')+nf(v)+' %';
+const RT={SB:'Starker Kauf',B:'Kauf',H:'Halten'};
+const VL={unter:'unterbewertet',fair:'fair bewertet',ueber:'überbewertet'};
+let D=null,cur=null,reg='us',sample=null,sortK='up',sortDir=-1;
+
+function score(a){let s=0;
+  if(a.peg!=null){if(a.peg<1)s++;else if(a.peg>2.5)s--}
+  if(a.fpe!=null){if(a.fpe<15)s++;else if(a.fpe>40)s--}else s-=.5;
+  if(a.ps!=null&&a.ps>30)s--;
+  if(a.up!=null){if(a.up>30)s++;else if(a.up<5)s--}
+  if(a.fcf!=null){if(a.fcf>6)s++;else if(a.fcf<0)s-=.5}
+  if(a.pb!=null&&a.pb<1)s++;
+  return s}
+const fine=a=>score(a)+Math.max(-.5,Math.min(.5,(a.up??0)/200));
+const cl=v=>Math.max(1,Math.min(10,Math.round(v)));
+const skala=a=>{const v=verdict(a),f=fine(a);return v==='unter'?cl(1+(f-2)*3):v==='ueber'?cl(1+(-f-1)*2.5):cl(10-Math.abs(f-.5)*6)};
+const SKT={unter:'Wie stark unterbewertet',fair:'Wie fair bewertet',ueber:'Wie stark überbewertet'};
+const gef=id=>(D.verbindungen||[]).filter(x=>x.nach===id&&x.gefahr);
+const gefHtml=id=>gef(id).map(x=>`<div class="warn">⚠ Langfristige Gefahr: ${esc(x.gefahr)}</div>`).join('');
+const sekOf=t=>(D.sektoren.find(s=>s.ticker.includes(t))||{}).id;
+const spill=t=>{const id=sekOf(t);return (D.verbindungen||[]).filter(x=>x.nach===id).reduce((m,x)=>m+(x.druck<0?3:x.druck>0?-2:0),0)};
+const risk=(t,a)=>{const n=(D.notizen[t]||{}).stufe,v=verdict(a);let d=Math.max(0,spill(t))+10+(n==='hoch'?15:n==='mittel'?7:0)+(v==='ueber'?10:v==='fair'?4:0);
+  if(a.fpe==null||a.fpe>40)d+=5;if(a.fcf!=null&&a.fcf<0)d+=5;if(a.ps!=null&&a.ps>15)d+=5;d+=Math.min(10,Math.abs(a.ch1y||0)/10);d+=Math.min(0,spill(t));return Math.max(5,Math.round(d))};
+const crv=(t,a)=>a.up==null?null:Math.max(0,a.up)/risk(t,a);
+const crvT=x=>x==null?'k. A.':x>=2?'gutes Verhältnis':x>=1?'ausgeglichen':'Risiko überwiegt';
+const crvC=x=>x==null?'var(--mute)':x>=2?'var(--cyan)':x>=1?'var(--vio)':'var(--red)';
+const crvHtml=(t,a)=>{const c=Math.max(0,a.up??0),r=risk(t,a),x=crv(t,a),tot=c+r||1;return `<div class="crv"><div class="small" style="display:flex;justify-content:space-between;gap:8px"><span>Chance / Risiko</span><b style="color:${crvC(x)};font-size:16px">CRV ${x==null?'–':nf(x,1)} · ${crvT(x)}</b></div><div class="crb"><i class="rr" style="width:${r/tot*100}%"></i><i class="cc" style="width:${c/tot*100}%"></i></div><div class="skl"><span class="dn">Risiko ca. −${r} %</span><span class="up">Chance ${pct(a.up)}</span></div></div>`};
+const SKC={unter:'var(--cyan)',fair:'var(--vio)',ueber:'var(--red)'};
+const skalaHtml=a=>{const v=verdict(a),k=skala(a),c=SKC[v];return `<div class="sk"><div class="small" style="display:flex;justify-content:space-between"><span>${SKT[v]}</span><b style="color:${c};font-size:16px">${k}/10</b></div><div class="skb"><i style="width:${k*10}%;background:${c};box-shadow:0 0 14px ${c}"></i></div><div class="skl"><span>1 kaum</span><span>10 sehr deutlich</span></div></div>`};
+const EX=a=>a.cur==='€'?'Xetra':'US';
+const why=a=>[a.peg!=null&&a.peg<1?`PEG ${nf(a.peg,2)}`:'',a.fpe!=null&&a.fpe<15?`Fwd-KGV ${nf(a.fpe)}`:'',a.up!=null&&a.up>30?`Kursziel ${pct(a.up)}`:'',a.fcf!=null&&a.fcf>6?`FCF-Rendite ${nf(a.fcf)} %`:'',a.pb!=null&&a.pb<1?'unter Buchwert':''].filter(Boolean).join(' · ');
+const picks=f=>Object.entries(D.aktien).filter(([t,a])=>verdict(a)==='unter'&&(D.notizen[t]||{}).stufe!=='hoch'&&(a.rating==='SB'||a.rating==='B')&&a.fpe!=null&&(!f||EX(a)===f)).sort((x,y)=>fine(y[1])-fine(x[1])||y[1].up-x[1].up).slice(0,10);
+const top5=s=>[...s.ticker].sort((x,y)=>fine(D.aktien[y])-fine(D.aktien[x])).slice(0,5);
+const verdict=a=>{const s=score(a);return s>=2?'unter':s<=-1?'ueber':'fair'};
+const kgvT=v=>v==null?'kein KGV (Verlust)':v<15?'günstig':v<=25?'marktüblich':v<=40?'ambitioniert':'teuer';
+const kuvT=v=>v==null?'–':v<2?'niedrig':v<=6?'moderat':v<=15?'hoch':'sehr hoch';
+const kbvT=v=>v==null?'neg. Eigenkapital':v<1?'unter Substanz':v<=3?'moderat':v<=10?'hoch':'sehr hoch';
+const pegT=v=>v==null?'n. v.':v<1?'attraktiv':v<=2?'fair':'teuer fürs Wachstum';
+
+function outlook(a){
+  const v=verdict(a);
+  let t=`Umsatz ${pct(a.revG)}${a.epsG!=null?`, Gewinn je Aktie ${pct(a.epsG)}`:''} zum Vorjahr. Analysten: ${RT[a.rating]||'keine Angabe'}, Kursziel ${a.pt==null?'k. A.':nf(a.pt,2)+' '+(a.cur||'$')} (${pct(a.up)}). `;
+  t+=a.fpe!=null?`Auf Sicht von 12 Monaten liegt das KGV bei ${nf(a.fpe)}. `:a.pe!=null?`Ein Forward-KGV liegt nicht vor, das aktuelle KGV beträgt ${nf(a.pe)}. `:`Noch kein Gewinn absehbar, bewertet wird über den Umsatz. `;
+  t+=v==='unter'?'Die Zahlen preisen wenig Wachstum ein: Chance, wenn die Prognosen halten.':v==='ueber'?'Viel Zukunft ist schon im Kurs, Enttäuschungen würden hart bestraft.':'Kurs und Erwartungen sind im Gleichgewicht, das Wachstum muss den Kurs tragen.';
+  return t}
+
+function stars(){const c=$('#stars'),x=c.getContext('2d');let P=[];
+  const rs=()=>{c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;P=Array.from({length:160},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.4*devicePixelRatio+.3,p:Math.random()*6}))};
+  rs();addEventListener('resize',rs);
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const f=t=>{x.clearRect(0,0,c.width,c.height);for(const s of P){x.globalAlpha=still?.7:.35+.35*Math.sin(t/900+s.p);x.fillStyle=s.p>5?'#ff79d6':'#fff';x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}if(!still)requestAnimationFrame(f)};
+  requestAnimationFrame(f)}
+
+function secStats(s){const A=s.ticker.map(t=>D.aktien[t]);const vs=A.map(verdict);
+  const med=k=>{const v=A.map(a=>a[k]).filter(v=>v!=null).sort((a,b)=>a-b);return v.length?v[Math.floor(v.length/2)]:null};
+  const avg=A.reduce((s,a)=>s+score(a),0)/A.length;
+  return{cap:A.reduce((s,a)=>s+a.mcap,0),u:vs.filter(v=>v==='unter').length,f:vs.filter(v=>v==='fair').length,o:vs.filter(v=>v==='ueber').length,avg,fpe:med('fpe'),up:med('up'),ch:med('ch1y')}}
+
+function regStats(r){const v=Object.values(D.aktien).filter(a=>(a.cur==='€')===(r==='de')).map(a=>a.fpe).filter(x=>x!=null).sort((a,b)=>a-b);return v[Math.floor(v.length/2)]}
+let anim=null;
+function galaxy(){const g=$('#gal'),C=320,S=D.sektoren.filter(s=>(s.region||'us')===reg),n=S.length;
+  const rings=n<=8?[[150,Math.floor(n/2)],[262,n-Math.floor(n/2)]]:[[118,Math.ceil(n/3)],[200,Math.ceil(n/3)],[282,n-2*Math.ceil(n/3)]];
+  const stats=S.map(secStats),maxCap=Math.max(...stats.map(s=>s.cap)),big=[...stats].sort((a,b)=>b.cap-a.cap)[2].cap;
+  const COL={c:'#2ef2ff',v:'#a77bff',p:'#ff2fb9'},VC={unter:'#2ef2ff',fair:'#a77bff',ueber:'#ff4d6d'};
+  let h=`<defs>
+   <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="34"/></filter>
+   <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   <radialGradient id="sun"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffd1f1"/><stop offset=".55" stop-color="#ff2fb9"/><stop offset="1" stop-color="#ff2fb9" stop-opacity="0"/></radialGradient>
+   <radialGradient id="cor"><stop offset=".4" stop-color="#ff79d6" stop-opacity=".45"/><stop offset="1" stop-color="#8a2bff" stop-opacity="0"/></radialGradient>
+   <linearGradient id="orbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2fb9"/><stop offset=".5" stop-color="#a77bff" stop-opacity=".25"/><stop offset="1" stop-color="#2ef2ff"/></linearGradient>
+   ${Object.entries(COL).map(([k,c])=>`<radialGradient id="g${k}" cx=".32" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".22" stop-color="${c}"/><stop offset=".75" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="#12031f"/></radialGradient>`).join('')}
+  </defs>
+  <g filter="url(#blur)" opacity=".55"><ellipse cx="170" cy="200" rx="170" ry="90" fill="#8a2bff"/><ellipse cx="480" cy="450" rx="180" ry="100" fill="#ff2fb9" opacity=".7"/><ellipse cx="470" cy="150" rx="110" ry="70" fill="#2ef2ff" opacity=".35"/></g>
+  ${Array.from({length:70},(_,i)=>{const a=i*2.39996,r=40+((i*53)%290);return `<circle cx="${(C+r*Math.cos(a)).toFixed(1)}" cy="${(C+r*Math.sin(a)).toFixed(1)}" r="${(i%7===0?1.6:.8)}" fill="${i%5===0?'#ff79d6':'#fff'}" opacity="${(.25+(i%4)*.15).toFixed(2)}"/>`}).join('')}
+  ${rings.map(([r])=>`<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="url(#orbg)" stroke-opacity=".35" stroke-width="1.2"/><circle class="orb" cx="${C}" cy="${C}" r="${r}"/>`).join('')}
+  <line id="beam" x1="${C}" y1="${C}" x2="${C}" y2="${C}" stroke="#ff79d6" stroke-width="1.5" stroke-dasharray="2 6" opacity=".8"/>
+  <circle cx="${C}" cy="${C}" r="110" fill="url(#cor)"/>
+  <g class="rays" style="transform-origin:${C}px ${C}px">${Array.from({length:16},(_,i)=>`<line x1="${C}" y1="${C-48}" x2="${C}" y2="${C-(i%2?78:96)}" stroke="#ffb3e6" stroke-width="2" stroke-linecap="round" opacity=".55" transform="rotate(${i*22.5} ${C} ${C})"/>`).join('')}</g>
+  <circle class="sun" cx="${C}" cy="${C}" r="58" fill="url(#sun)" filter="url(#glow)"/>
+  <text x="${C}" y="${C+1}" text-anchor="middle" style="font:800 15px Orbitron;fill:#2a0026">MARKT</text><text x="${C}" y="${C+17}" text-anchor="middle" style="font:600 10px Orbitron;fill:#2a0026">${Object.keys(D.aktien).length} Aktien</text>`;
+  const P=[];let i=0;
+  rings.forEach(([R,cnt],ri)=>{for(let k=0;k<cnt;k++,i++){const s=S[i],st=stats[i],r=13+15*Math.sqrt(st.cap/maxCap),col=st.avg>=1?'c':st.avg<0?'p':'v';
+    const moons=top5(s).map((t,j)=>`<circle class="moon" r="2.8" fill="${VC[verdict(D.aktien[t])]}" filter="url(#glow)" data-j="${j}"/>`).join('');
+    h+=`<g class="planet" tabindex="0" role="button" data-id="${esc(s.id)}" aria-label="${esc(s.name)}"><title>${esc(s.name)}: ${st.u}× unter, ${st.f}× fair, ${st.o}× über</title>
+     <circle class="halo" r="${r+11}" fill="none" stroke="${COL[col]}" stroke-width="2" stroke-dasharray="4 4" style="display:none"/>
+     <circle r="${r+5}" fill="${COL[col]}" opacity=".18" filter="url(#glow)"/>
+     ${st.cap>=big?`<ellipse rx="${r*1.75}" ry="${r*.42}" fill="none" stroke="${COL[col]}" stroke-opacity=".7" stroke-width="2.2" transform="rotate(-18)"/>`:''}
+     <circle class="b" r="${r}" fill="url(#g${col})"/>
+     <ellipse cx="${-r*.3}" cy="${-r*.35}" rx="${r*.35}" ry="${r*.2}" fill="#fff" opacity=".35" transform="rotate(-30)"/>
+     <g class="moons">${moons}</g>
+     <text text-anchor="middle"></text>${gef(s.id).length?`<text class="wdot" x="${r*.75}" y="${-r*.7}" text-anchor="middle">⚠</text>`:""}</g>`;
+    P.push({R,a0:(k/cnt)*Math.PI*2+ri*.7-Math.PI/2,sp:.000012*(3-ri)+.000004,r,name:s.name})}});
+  g.innerHTML=h;
+  const G=[...g.querySelectorAll('.planet')];
+  G.forEach((p,j)=>{p.querySelector('text').textContent=P[j].name;const go=()=>pick(p.dataset.id,true);p.addEventListener('click',go);p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches,beam=g.querySelector('#beam');
+  const place=t=>{G.forEach((p,j)=>{const q=P[j],a=q.a0+t*q.sp,x=C+q.R*Math.cos(a),y=C+q.R*Math.sin(a);
+      p.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      const tx=p.querySelector('text');tx.setAttribute('y',y>C?q.r+20:-q.r-12);
+      p.querySelectorAll('.moon').forEach((m,mj)=>{const b=t*.0011+mj*1.2566;m.setAttribute('cx',((q.r+9)*Math.cos(b)).toFixed(1));m.setAttribute('cy',((q.r+9)*Math.sin(b)*.55).toFixed(1))});
+      if(p.classList.contains('on')){beam.setAttribute('x2',x.toFixed(1));beam.setAttribute('y2',y.toFixed(1))}})};
+  if(anim)cancelAnimationFrame(anim);
+  const loop=t=>{place(t);anim=requestAnimationFrame(loop)};
+  if(still)place(0);else anim=requestAnimationFrame(loop);
+  window.__place=place}
+
+function pick(id,scroll){const s=D.sektoren.find(x=>x.id===id)||D.sektoren.find(x=>(x.region||'us')===reg);cur=s;
+  if((s.region||'us')!==reg||!document.querySelector('.planet')){reg=s.region||'us';galaxy();chips()}
+  document.querySelectorAll('.rg').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===reg));
+  if(location.hash!=='#'+s.id)history.replaceState(null,'','#'+s.id);
+  document.querySelectorAll('.planet').forEach(p=>{const on=p.dataset.id===s.id;p.classList.toggle('on',on);p.querySelector('.halo').style.display=on?'':'none'});if(matchMedia('(prefers-reduced-motion: reduce)').matches&&window.__place)__place(0);
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.id===s.id));
+  const st=secStats(s);
+  $('#sek').innerHTML=`<h2>${esc(s.name)}</h2><p style="margin:10px 0 0">${esc(s.text)}</p>
+   ${gefHtml(s.id)}
+   <div class="mini"><div><b>${nf(st.fpe)}</b><span>Median Forward-KGV</span></div><div><b class="${st.up>=0?'up':'dn'}">${pct(st.up)}</b><span>Median zum Kursziel</span></div><div><b class="${st.ch>=0?'up':'dn'}">${pct(st.ch)}</b><span>Median 12 Monate</span></div></div>
+   <p class="small" style="margin:0 0 12px"><span class="badge b-unter">${st.u}× unter</span> <span class="badge b-fair">${st.f}× fair</span> <span class="badge b-ueber">${st.o}× über</span></p>
+   <div class="ai"><button class="btn" id="secai">Sektor-Briefing von Claude</button><div class="out" id="secout"></div></div>`;
+  const sb=$('#secai');if(sb)sb.addEventListener('click',()=>askSector(s,sb,$('#secout')));
+  const ord=[...s.ticker].sort((x,y)=>fine(D.aktien[y])-fine(D.aktien[x]));
+  $('#cards').innerHTML=ord.slice(0,5).map((t,i)=>card(t,i+1)).join('')+(ord.length>5?`<div class="card rest"><h3>Weitere ${ord.length-5} Aktien im Sektor</h3><p class="small" style="margin:0">Schlechter bewertet als die Top 5. Antippen zeigt die volle Analyse.</p>${ord.slice(5).map(t=>{const a=D.aktien[t],v=verdict(a);return `<button class="rrow" data-t="${esc(t)}"><b>${esc(t.replace(/^etr\//,''))}</b><span>${esc(a.name)}</span><span class="badge b-${v}">${VL[v]} · ${skala(a)}/10</span></button>`}).join('')}</div>`:'');
+  $('#cards').querySelectorAll('.rrow').forEach(b=>b.addEventListener('click',()=>{const w=document.createElement('div');w.innerHTML=card(b.dataset.t,0);const c=w.firstElementChild;b.closest('.rest').before(c);b.remove();const ai=c.querySelector('[data-ai]');if(ai)ai.addEventListener('click',()=>askStock(ai.dataset.ai,ai,ai.nextElementSibling));c.scrollIntoView({behavior:'smooth',block:'nearest'})}));
+  $('#cards').querySelectorAll('[data-ai]').forEach(b=>b.addEventListener('click',()=>askStock(b.dataset.ai,b,b.nextElementSibling)));
+  if(scroll&&innerWidth<900)$('#sek').scrollIntoView({behavior:'smooth',block:'start'})}
+
+function card(t,rank){const a=D.aktien[t],v=verdict(a),n=D.notizen[t]||{},c=a.cur||'$',T=t.replace(/^etr\//,'');
+  const upw=Math.max(0,Math.min(100,(a.up+20)/1.4));
+  const news=(n.news||[]).map(([ti,u])=>`<li><a href="${esc(okUrl(u))}" target="_blank" rel="noopener">${esc(ti)}</a></li>`).join('')+`<li><a href="${esc(okUrl(a.url||'https://stockanalysis.com/stocks/'+t.toLowerCase()+'/'))}" target="_blank" rel="noopener">Alle Nachrichten und Kennzahlen zu ${esc(T)} (Stock Analysis)</a></li>`;
+  return `<article class="card">
+   <div class="ch"><div><div class="tk">${rank?`<span class="rk">#${rank}</span> `:''}${esc(T)}</div><div class="nm">${esc(a.name)} · ${nf(a.mcap,a.mcap<10?1:0)} Mrd. ${c}</div></div>
+   <div class="px"><b>${nf(a.price,2)} ${c}</b><div class="small ${a.chg>=0?'up':'dn'}">${pct(a.chg)} Tag · ${pct(a.ch1y)} 1 J.</div></div></div>
+   <div><span class="badge b-${v}">${VL[v]} · ${skala(a)}/10</span> <span class="badge" style="border:1px solid var(--line);color:var(--mute)">${EX(a)}</span> <span class="small">Analysten: ${esc(RT[a.rating]||a.rating||'k. A.')}</span></div>
+   <div class="m4">
+    <div><b>${a.pe?nf(a.price/a.pe,2)+' '+c:'–'}</b>Gewinn je Aktie · ${pct(a.epsG)}</div><div><b>${a.fpe?nf(a.price/a.fpe,2)+' '+c:'–'}</b>EPS erwartet (12 M.)</div>
+    <div><b>${nf(a.fpe)}</b>Forward-KGV · ${kgvT(a.fpe)}</div><div><b>${nf(a.fcf)} %</b>FCF-Rendite</div>
+    <div><b>${nf(a.pe)}</b>KGV · ${kgvT(a.pe)}</div><div><b>${nf(a.ps)}</b>KUV · ${kuvT(a.ps)}</div>
+    <div><b>${nf(a.pb)}</b>KBV · ${kbvT(a.pb)}</div><div><b>${nf(a.peg,2)}</b>PEG · ${pegT(a.peg)}</div></div>
+   ${skalaHtml(a)}
+   ${crvHtml(t,a)}
+   ${gefHtml(sekOf(t))}
+   <p style="margin:0;font-size:15px">${esc(outlook(a))}</p>
+   <div class="risk ${esc(n.stufe||'')}"><b>Risiko${n.stufe?' '+esc(n.stufe):''}:</b> ${esc(n.risiko||'In der Recherche keine akuten Governance- oder Rechtsmeldungen gefunden.')}</div>
+   <details><summary>Nachrichten</summary><ul class="links">${news}</ul></details>
+   <div class="ai"><button class="btn ghost" data-ai="${esc(t)}">Mit Claude tiefer analysieren</button><div class="out"></div></div>
+  </article>`}
+
+function md(text){return esc(text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm,'<b style="color:var(--pink2)">$1</b>')}
+async function ask(prompt,btn,out){if(!sample)return;const old=btn.textContent;btn.disabled=true;btn.textContent='Claude denkt …';out.textContent='…';
+  try{const r=await sample(prompt,{modelTier:'default',onText:({text})=>{out.innerHTML=md(text)}});out.innerHTML=md(r.text)}
+  catch(e){out.textContent=e&&e.code==='rate_limited'?'Gerade zu viele Anfragen, bitte gleich nochmal.':e&&e.code==='not_granted'?'Claude-Analysen sind für diese Ansicht nicht freigegeben.':'Die Analyse ist fehlgeschlagen, bitte erneut versuchen.'}
+  finally{btn.disabled=false;btn.textContent=old}}
+const base=`Du bist ein nüchterner Aktienanalyst und schreibst auf Deutsch, locker aber präzise, ohne Anlageberatung. Datenstand: ${''}`;
+function askStock(t,btn,out){const a=D.aktien[t],n=D.notizen[t]||{};
+  ask(`${base}${D.stand}, ${D.kurse}.\nAktie ${t.replace(/^etr\//,'')} (${a.name}, Währung ${a.cur||'$'}). Kennzahlen (JSON, Prozentwerte in %, Börsenwert in Mrd. $): ${JSON.stringify(a)}\nRegel-Urteil der App: ${VL[verdict(a)]}.\nBekannte Risiken/News: ${JSON.stringify(n)}\nMarktlage: ${D.lage.text}\nMakro-Faktoren, die du in Urteil und Ausblick ausdrücklich berücksichtigst (Zölle, Zinsen, Währung, Politik): ${(D.makro||[]).join(' | ')}\nSektor-Zusammenhänge (wer wen beeinflusst, druck +1 hilft, -1 belastet gerade; berücksichtige Folgeeffekte zwischen Sektoren): ${(D.verbindungen||[]).map(x=>x.von+'→'+x.nach+' ('+x.druck+'): '+x.text).join(' | ')}\n\nSchreib eine kompakte Analyse mit diesen Überschriften (als ## Zeilen): Kurzfazit, Bewertung (KGV, KUV, KBV, PEG jeweils einordnen), Chancen, Risiken inkl. Governance und Recht, Ausblick 12 Monate, Urteil (unter-, fair oder überbewertet, mit Begründung). Max. 280 Wörter. Nutze nur diese Daten und dein Wissen, markiere Unsicheres. Keine Tabellen.`,btn,out)}
+function askSector(s,btn,out){const rows=s.ticker.map(t=>({t,...D.aktien[t],urteil:VL[verdict(D.aktien[t])]}));
+  ask(`${base}${D.stand}, ${D.kurse}.\nSektor ${s.name}. Einschätzung der App: ${s.text}\nTop 5 (JSON): ${JSON.stringify(rows)}\nMarktlage: ${D.lage.text}\nMakro-Faktoren, die du in Urteil und Ausblick ausdrücklich berücksichtigst (Zölle, Zinsen, Währung, Politik): ${(D.makro||[]).join(' | ')}\nSektor-Zusammenhänge (wer wen beeinflusst, druck +1 hilft, -1 belastet gerade; berücksichtige Folgeeffekte zwischen Sektoren): ${(D.verbindungen||[]).map(x=>x.von+'→'+x.nach+' ('+x.druck+'): '+x.text).join(' | ')}\n\nSchreib ein Sektor-Briefing mit ## Überschriften: Lage im Sektor, Ranking der 5 Aktien von attraktiv bis unattraktiv (je 1 Satz), Wichtigste Treiber und Risiken, Ausblick 12 Monate. Max. 260 Wörter, keine Tabellen.`,btn,out)}
+
+function top10(f){$('#t10').innerHTML=picks(f).map(([t,a],i)=>{const n=D.notizen[t]||{},sid=D.sektoren.find(s=>s.ticker.includes(t)).id;return `<tr data-s="${esc(sid)}"><td><b class="glow">${i+1}</b></td><td><b>${esc(t.replace(/^etr\//,''))}</b> <span class="small">${esc(a.name)}</span></td><td>${EX(a)}</td><td>${nf(a.price,2)} ${a.cur||'$'}</td><td>${nf(a.fpe)}</td><td>${nf(a.peg,2)}</td><td class="up">${pct(a.up)}</td><td><b style="color:var(--cyan)">${skala(a)}/10</b></td><td><b style="color:${crvC(crv(t,a))}">${nf(crv(t,a),1)}</b></td><td style="white-space:normal;text-align:left;min-width:14em">${esc(why(a))}</td><td>${esc(n.stufe||'gering')}</td></tr>`}).join('');
+  $('#t10m').innerHTML=picks(f).map(([t,a],i)=>{const sid=D.sektoren.find(s=>s.ticker.includes(t)).id;return `<div class="mc" data-s="${esc(sid)}" role="button" tabindex="0"><span class="r glow">${i+1}</span><span class="k">${esc(t.replace(/^etr\//,''))} <span class="small">${EX(a)}</span></span><span class="s">${skala(a)}/10</span><span class="n">${esc(a.name)}</span><span class="p">${nf(a.price,2)} ${a.cur||'$'} · <span class="up">${pct(a.up)}</span></span><span class="w">CRV <b style="color:${crvC(crv(t,a))}">${nf(crv(t,a),1)}</b> (Chance ${pct(a.up)}, Risiko ca. −${risk(t,a)} %) · ${esc(why(a))}</span></div>`}).join('');
+  document.querySelectorAll('#t10 tr,#t10m .mc').forEach(tr=>tr.addEventListener('click',()=>{pick(tr.dataset.s);$('#galaxie').scrollIntoView({behavior:'smooth'})}))}
+function table(){const cols=[['t','Aktie'],['ex','Börse'],['sek','Sektor'],['price','Kurs'],['eps','EPS $'],['pe','KGV'],['fpe','Fwd-KGV'],['ps','KUV'],['pb','KBV'],['peg','PEG'],['up','Kursziel'],['ch1y','12 M.'],['sk','Stärke'],['crv','CRV'],['v','Urteil']];
+  $('#th').innerHTML=cols.map(([k,l])=>`<th data-k="${k}" scope="col">${l}${k===sortK?(sortDir<0?' ▼':' ▲'):''}</th>`).join('');
+  $('#th').querySelectorAll('th').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.k;sortDir=k===sortK?-sortDir:-1;sortK=k;table()}));
+  let rows=D.sektoren.flatMap(s=>s.ticker.map(t=>({t:t.replace(/^etr\//,''),ex:EX(D.aktien[t]),sek:s.name,sid:s.id,...D.aktien[t],sk:skala(D.aktien[t]),crv:crv(t,D.aktien[t]),eps:D.aktien[t].pe?D.aktien[t].price/D.aktien[t].pe:null,v:verdict(D.aktien[t])})));
+  const f=$('#flt').value;if(f)rows=rows.filter(r=>r.v===f);const fx=$('#fex').value;if(fx)rows=rows.filter(r=>r.ex===fx);
+  rows.sort((a,b)=>{const x=a[sortK],y=b[sortK];if(x==null)return 1;if(y==null)return -1;return(typeof x==='string'?x.localeCompare(y):x-y)*sortDir});
+  $('#tb').innerHTML=rows.map(r=>`<tr data-s="${esc(r.sid)}"><td><b>${esc(r.t)}</b></td><td>${r.ex}</td><td>${esc(r.sek)}</td><td>${nf(r.price,2)} ${r.cur||'$'}</td><td>${nf(r.eps,2)}</td><td>${nf(r.pe)}</td><td>${nf(r.fpe)}</td><td>${nf(r.ps)}</td><td>${nf(r.pb)}</td><td>${nf(r.peg,2)}</td><td class="${r.up>=0?'up':'dn'}">${pct(r.up)}</td><td class="${r.ch1y>=0?'up':'dn'}">${pct(r.ch1y)}</td><td><b style="color:${SKC[r.v]}">${r.sk}/10</b></td><td><b style="color:${crvC(r.crv)}">${nf(r.crv,1)}</b></td><td><span class="badge b-${r.v}">${VL[r.v]}</span></td></tr>`).join('');
+  $('#tb').querySelectorAll('tr').forEach(tr=>tr.addEventListener('click',()=>{pick(tr.dataset.s);$('#galaxie').scrollIntoView({behavior:'smooth'})}))}
+
+const usdT=t=>!t.startsWith('etr/');
+const pW=p=>{const a=D.aktien[p.t];if(!a)return p.eur;const c=p.stueck*a.price/(usdT(p.t)?D.fx:1);return p.seite==='long'?c:2*p.eur-c};
+const dW=d=>d.kasse+d.pos.reduce((m,p)=>m+pW(p),0);
+const z=v=>Math.abs(v)<0.05?0:v;const eurF=v=>nf(v,2)+' €';const tk=t=>t.replace(/^etr\//,'');
+function spark(v){if(v.length<2)return '<p class="small" style="margin:0">Der Verlauf erscheint ab dem zweiten Handelstag.</p>';const mx0=Math.max(...v),mn0=Math.min(...v),pad=Math.max(0,mx0*0.01-(mx0-mn0))/2,mn=mn0-pad,mx=mx0+pad,r=mx-mn||1;const pts=v.map((x,i)=>`${(i/(v.length-1)*300).toFixed(1)},${(52-(x-mn)/r*48).toFixed(1)}`).join(' ');return `<svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none" aria-label="Wertverlauf"><polyline points="${pts}" fill="none" stroke="var(--pink)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+function depots(){const L=D.depots||[];if(!L.length){$('#depots').style.display='none';return}
+  $('#dep').innerHTML=L.map(d=>{const w=dW(d),g=z((w/d.startwert-1)*100),v=d.verlauf.map(x=>x[1]);if(v.length)v[v.length-1]=w;
+    const rows=d.pos.map(p=>{const e=pW(p),c=z((e/p.eur-1)*100);return `<tr><td><b>${esc(tk(p.t))}</b>${p.seite==='short'?'<span class="tag">short</span>':''}</td><td>${eurF(p.eur)}</td><td>${eurF(e)}</td><td class="${c>=0?'up':'dn'}">${pct(c)}</td></tr>`}).join('');
+    const wl=(d.warteliste||[]).map(t=>`<div class="wait"><span><b>${esc(tk(t))}</b> <span class="small">${esc((D.aktien[t]||{}).name||'')}</span></span><span>${esc((d.status||{})[t]||'wartet')}</span></div>`).join('');
+    const ab=(d.abgeschlossen||[]).slice(-5).reverse().map(x=>`<tr><td>${esc(tk(x.t))}${x.seite==='short'?'<span class="tag">short</span>':''}</td><td>${eurF(x.einsatz)}</td><td>${eurF(x.ende)}</td><td class="small">${esc(x.grund)}</td></tr>`).join('');
+    const chr=(d.chronik||[]).slice().reverse().map(c=>`<tr><td>${esc(new Date(c.datum).toLocaleDateString('de-DE'))}</td><td><b class="${c.aktion==='Kauf'?'up':c.aktion==='Short eröffnet'?'dn':''}">${esc(c.aktion)}</b></td><td><b>${esc(tk(c.t))}</b></td><td>${nf(c.kurs,2)} ${esc(c.cur)}${c.kursvom?`<div class="small">Schluss ${esc(new Date(c.kursvom).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}))}</div>`:''}</td><td>${nf(c.stueck,4)}</td><td>${eurF(c.eur)}</td><td class="small" style="text-align:left;white-space:normal;min-width:10em">${esc(c.grund||'')}</td></tr>`).join('');
+    return `<div class="card dep"><h3 style="margin:0">${esc(d.name)}</h3><p class="rule">${esc(d.regel)}</p>
+      <div><span class="big">${eurF(w)}</span> <b class="${g>=0?'up':'dn'}">${pct(g)}</b> <span class="small">seit ${esc(new Date(d.start).toLocaleDateString('de-DE'))} · Kasse ${eurF(d.kasse)}</span></div>${spark(v)}
+      ${d.pos.length?`<div class="scroll"><table><thead><tr><th>Aktie</th><th>Einsatz</th><th>Wert</th><th>±</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="small" style="margin:0">Noch keine Aktie gekauft, alles liegt in der Kasse.</p>'}
+      ${wl?`<div><b class="small">Warteliste (kauft erst beim richtigen Zeitpunkt)</b>${wl}</div>`:''}
+      ${chr?`<details><summary><b class="small">Chronik: alle ${(d.chronik||[]).length} Aufträge mit Kurs</b></summary><div class="scroll"><table><thead><tr><th>Datum</th><th>Aktion</th><th>Aktie</th><th>Kurs</th><th>Stück</th><th>Betrag</th><th style="text-align:left">Grund</th></tr></thead><tbody>${chr}</tbody></table></div><p class="small" style="margin:6px 0 0">Kurs = letzter Schlusskurs, der beim Auftrag bekannt war. Jeder Auftrag folgt allein der Depot-Regel oben, ohne Ausnahmen.</p></details>`:''}
+      ${ab?`<details><summary class="small">Letzte Verkäufe</summary><table><tbody>${ab}</tbody></table></details>`:''}</div>`}).join('')}
+function render(){
+  const d=new Date(D.stand);
+  $('#stamp').innerHTML=`Stand <b>${esc(d.toLocaleString('de-DE',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'}))} Uhr</b> · ${esc(D.kurse)}`;
+  $('#src').textContent=D.quelle;
+  const all=Object.values(D.aktien),vs=all.map(verdict);
+  const best=D.sektoren.map(s=>[s,secStats(s)]).sort((a,b)=>b[1].avg-a[1].avg)[0][0];
+  $('#kpis').innerHTML=[[vs.filter(v=>v==='unter').length,'unterbewertet','up'],[vs.filter(v=>v==='fair').length,'fair bewertet',''],[vs.filter(v=>v==='ueber').length,'überbewertet','dn'],[esc(best.name),'günstigster Sektor','up']].map(([v,l,c])=>`<div class="kpi"><div class="v ${c}" style="${typeof v==='string'?'font-size:clamp(16px,2vw,20px)':''}">${v}</div><div class="l">${l}</div></div>`).join('');
+  $('#lt').textContent=D.lage.titel;$('#ltext').textContent=D.lage.text;$('#lout').textContent=D.lage.ausblick;
+  $('#llinks').innerHTML=D.lage.links.map(([t,u])=>`<li><a href="${esc(okUrl(u))}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('');
+  pick((location.hash||'').slice(1));table();top10('');depots();
+  $('#exf').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{$('#exf').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));top10(b.dataset.f)}))}
+function chips(){$('#chips').innerHTML=D.sektoren.filter(s=>(s.region||'us')===reg).map(s=>`<button class="chip" data-id="${esc(s.id)}" aria-pressed="false">${esc(s.name)}</button>`).join('');
+  $('#chips').querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>pick(c.dataset.id)))}
+
+$('#flt').addEventListener('change',table);$('#fex').addEventListener('change',table);
+addEventListener('hashchange',()=>{if(D&&(!cur||location.hash.slice(1)!==cur.id))pick(location.hash.slice(1))});
+$('#mkt').addEventListener('click',()=>{const rows=D.sektoren.map(s=>({sektor:s.name,...secStats(s)}));ask(`${base}${D.stand}, ${D.kurse}.\nMarktlage: ${D.lage.text}\nMakro-Faktoren, die du in Urteil und Ausblick ausdrücklich berücksichtigst (Zölle, Zinsen, Währung, Politik): ${(D.makro||[]).join(' | ')}\nSektor-Zusammenhänge (wer wen beeinflusst, druck +1 hilft, -1 belastet gerade; berücksichtige Folgeeffekte zwischen Sektoren): ${(D.verbindungen||[]).map(x=>x.von+'→'+x.nach+' ('+x.druck+'): '+x.text).join(' | ')}\nAusblick: ${D.lage.ausblick}\nSektorstatistik (u/f/o = Anzahl unter/fair/über, avg = Bewertungspunkte, fpe = Median Forward-KGV, up = Median Kursziel-Potenzial %): ${JSON.stringify(rows)}\n\nErkläre einem Privatanleger in max. 200 Wörtern mit ## Überschriften: Was ist gerade los, welche Sektoren wirken günstig oder teuer, worauf sollte man in den nächsten Wochen achten. Keine Anlageberatung, keine Tabellen.`,$('#mkt'),$('#mktout'))});
+stars();
+fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j;render()}).catch(()=>{$('#stamp').textContent='Daten konnten nicht geladen werden. Bitte Seite neu laden.'});
+if(window.claude&&claude.use)claude.use('sample').then(s=>{if(s){sample=s;document.body.classList.remove('noai')}}).catch(()=>{});
+}
+</script>
+</body>
+</html>
