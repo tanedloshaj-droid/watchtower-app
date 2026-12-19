@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>Pulsar Aktienradar</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0d1320">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Pulsar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="claude:search" content="Pulsar Aktienradar: übersichtliche Aktien-App mit Tabs. Täglich aktualisierte Marktlage, 227 US- und Xetra-Aktien in 22 Sektoren mit Urteil unter-, fair oder überbewertet, KGV, KUV, KBV, PEG, Pro und Contra, Alternativen im Sektor, Chance-Risiko-Verhältnis und Analysen durch Claude.">
+<style>
+:root{--bg:#0d1320;--s1:#141c2c;--s2:#1b2538;--line:#26324a;--tx:#e6ebf3;--mute:#8d9ab0;--acc:#4c8dff;--pos:#22b07d;--neg:#f06266;--mid:#d6a03a;--r:12px;
+--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:light){:root{--bg:#f4f6fa;--s1:#ffffff;--s2:#eef1f6;--line:#dde3ec;--tx:#111827;--mute:#5d6b82;--acc:#2563eb;--pos:#0b7a4f;--neg:#c9353a;--mid:#8a5f10}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 var(--font);font-variant-numeric:tabular-nums;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;color:inherit}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
+h2{font-size:18px}h3{font-size:15px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:14px;height:56px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center}
+.logo i svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;gap:4px;margin-left:24px}
+.tab{background:none;border:0;padding:8px 12px;border-radius:8px;color:var(--mute);cursor:pointer;font-weight:550}
+.tab[aria-selected=true]{color:var(--tx);background:var(--s2)}
+.stamp{margin-left:auto;font-size:12px;color:var(--mute);text-align:right}
+.info{background:none;border:1px solid var(--line);border-radius:8px;width:34px;height:34px;cursor:pointer;color:var(--mute);flex:none}
+main{padding:20px 0 28px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1.4fr 1fr}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;text-align:left}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600;margin:0 0 8px}
+.lead{color:var(--mute);margin:4px 0 0;font-size:14px}
+p{margin:.5em 0}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.mid{color:var(--mid)}.m{color:var(--mute)}.sm{font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.b-unter{background:color-mix(in srgb,var(--pos) 16%,transparent);color:color-mix(in srgb,var(--pos) 75%,var(--tx))}
+.b-fair{background:color-mix(in srgb,var(--mid) 16%,transparent);color:color-mix(in srgb,var(--mid) 75%,var(--tx))}
+.b-ueber{background:color-mix(in srgb,var(--neg) 16%,transparent);color:color-mix(in srgb,var(--neg) 75%,var(--tx))}
+.ex{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-weight:600}
+.list{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:28px 1fr auto auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--s2)}
+.row .n{color:var(--mute);font-size:13px;text-align:right}
+.row .t b{font-weight:650}
+.row .t div{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .p{text-align:right;font-size:14px}
+.row .p div{font-size:12px}
+.row .v{text-align:right;min-width:104px}
+.row .v div{font-size:12px;color:var(--mute);margin-top:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.seg{display:inline-flex;background:var(--s2);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{background:none;border:0;padding:7px 12px;border-radius:8px;cursor:pointer;color:var(--mute);font-weight:550;font-size:14px}
+.seg .st{display:none}
+.seg button[aria-pressed=true]{background:var(--s1);color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+select,input[type=search]{background:var(--s1);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+input[type=search]{flex:1;min-width:160px}
+.links{margin:6px 0 0;padding-left:18px}.links li{margin:4px 0;font-size:14px}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
+.sec{display:grid;grid-template-columns:1fr 150px 90px 18px;gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%}
+.sec:hover{background:var(--s2)}.sec:last-child{border-bottom:0}
+.mix{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--s2)}
+.mix i{display:block}
+.chev{color:var(--mute)}
+.warn{font-size:13px;color:var(--mid);margin-top:4px}
+#segS{margin-top:12px}
+.tl{margin-top:14px;padding:14px}
+.tlh,.tlr{display:grid;grid-template-columns:minmax(120px,30%) 1fr;gap:10px;align-items:center}
+.tlh{font-size:12px;color:var(--mute);margin-bottom:6px}
+.tly{display:grid;grid-template-columns:repeat(24,1fr);border-bottom:1px solid var(--line)}
+.tly span{grid-column:span 12;padding-bottom:4px}.tly span+span{border-left:1px solid var(--line);padding-left:6px}
+.tlq{display:grid;grid-template-columns:repeat(8,1fr);font-size:11px;color:var(--mute);margin-top:2px}
+.tlr{padding:7px 0;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;color:var(--tx);cursor:pointer;font:inherit}
+.tlr:last-child{border-bottom:0}
+.tlr b{font-size:13px;font-weight:600;display:block}.tlr small{font-size:12px;color:var(--mute)}
+.tlg{position:relative;display:grid;grid-template-columns:repeat(24,1fr);height:22px;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%)}
+.tlg i{height:14px;align-self:center;border-radius:4px;background:var(--acc)}
+.aus{margin-top:14px}
+.aus .rk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--s2);font-weight:700;font-size:13px;margin-right:8px}
+.aus h3{display:flex;align-items:center;margin:0 0 4px;font-size:17px}
+.aus .when{font-weight:600;color:var(--acc);margin:2px 0 8px;font-size:14px}
+.aus .rs{font-size:13px;color:var(--mute);margin-top:8px}
+.aus .rs b{color:var(--tx)}
+.aus .list{margin-top:6px}
+.src{font-size:12px;color:var(--mute);margin-top:16px;line-height:1.6}
+.src a{color:var(--acc)}
+.back{background:none;border:0;color:var(--acc);cursor:pointer;padding:0;margin-bottom:12px;font-weight:550}
+.btn{background:color-mix(in srgb,var(--acc) 78%,#000);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--tx)}
+.btn:disabled{opacity:.6}
+.out{margin-top:10px;font-size:14px;white-space:pre-wrap}
+.out:empty{display:none}
+/* ohne Live-Claude (Handy-App) öffnen die Claude-Knöpfe Claude mit fertiger Frage */
+/* Detail */
+dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;color:var(--tx)}
+dialog::backdrop{background:rgba(5,8,15,.6)}
+.sheet{background:var(--bg);border:1px solid var(--line);border-radius:16px;max-width:720px;margin:4vh auto;max-height:92vh;overflow:auto;padding:20px}
+.sh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.x{background:var(--s2);border:0;border-radius:50%;width:32px;height:32px;cursor:pointer;flex:none;font-size:18px;line-height:1}
+.price{font-size:24px;font-weight:650}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.kp div{background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:10px}
+.kp b{display:block;font-size:17px}
+.kp span{font-size:12px;color:var(--mute)}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.pc ul{margin:6px 0 0;padding-left:18px;font-size:14px}.pc li{margin:3px 0}
+.meter{height:8px;background:var(--s2);border-radius:4px;overflow:hidden;display:flex;margin:6px 0 4px}
+.meter i{display:block}
+.alt{display:flex;flex-direction:column}
+.more{display:none;background:none;border:0;color:var(--acc);font:inherit;font-weight:600;padding:2px 0 10px;cursor:pointer}
+@media (max-width:760px){.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.more{display:inline-block}.clamp.open{display:block;-webkit-line-clamp:unset}}
+.fab{position:fixed;right:18px;bottom:22px;z-index:30;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--acc) 78%,#000);color:#fff;border:0;border-radius:999px;padding:11px 16px 11px 13px;font-weight:650;font-size:14px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.fab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:760px){.teaser{right:14px;bottom:calc(128px + env(safe-area-inset-bottom))}dialog.helper .sheet{height:100%;max-width:none}.fab{bottom:calc(74px + env(safe-area-inset-bottom));right:14px;padding:10px 14px 10px 12px}}
+.teaser{position:fixed;right:18px;bottom:78px;z-index:31;max-width:250px;background:var(--s1);color:var(--tx);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:12px 34px 12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14px;cursor:pointer;animation:pop .25s ease-out}
+.teaser .tmain{background:none;border:0;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}.teaser b{display:block;margin-bottom:2px}.teaser .tx{position:absolute;top:6px;right:6px;background:none;border:0;color:var(--mute);font-size:18px;line-height:1;cursor:pointer;padding:4px}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.teaser{animation:none}}
+dialog.helper .sheet{display:flex;flex-direction:column;max-width:560px;height:min(82vh,760px);overflow:hidden}
+.hlog{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:6px 0 10px;min-height:120px}
+.msg{padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.5;white-space:pre-wrap;max-width:92%}
+.msg.u{align-self:flex-end;background:color-mix(in srgb,var(--acc) 78%,#000);color:#fff;border-bottom-right-radius:4px}
+.msg.c{align-self:flex-start;background:var(--s2);border-bottom-left-radius:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.chip{background:var(--s2);border:1px solid var(--line);color:var(--tx);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}
+.hform{display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--line);padding-top:10px}
+.hform textarea{flex:1;resize:none;min-height:42px;max-height:120px;background:var(--s2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px}
+.hctx{font-size:12px;color:var(--mute)}
+body.noai .ai .btn:not(#stHelp)::after{content:" ↗"}
+.chart{padding:12px 14px;margin-top:14px}
+.chh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.chh .seg button{padding:5px 10px;font-size:13px}
+.chh .seg button:disabled{opacity:.35;cursor:default}
+.chw{position:relative;height:190px;margin-top:10px;touch-action:pan-y}
+.chw svg{width:100%;height:100%;display:block;overflow:visible}
+.chw .yl{position:absolute;right:0;font-size:11px;color:var(--mute);background:var(--s1);padding:0 3px;border-radius:4px;font-variant-numeric:tabular-nums}
+#chTip{position:absolute;top:-4px;font-size:12px;background:var(--s2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;pointer-events:none;white-space:nowrap;transform:translateX(-50%);display:none;font-variant-numeric:tabular-nums}
+#chDot{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--tx);border:2px solid var(--s1);transform:translate(-50%,-50%);pointer-events:none;display:none}
+.chw svg:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:4px}
+.chx{display:flex;justify-content:space-between;margin-top:4px}
+.chmsg{height:190px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mute);font-size:14px;padding:0 20px}
+.riskbox{border-left:3px solid var(--line);padding:6px 12px;margin:12px 0;font-size:14px;background:var(--s1);border-radius:0 8px 8px 0}
+.riskbox.hoch{border-color:var(--neg)}.riskbox.mittel{border-color:var(--mid)}
+.method p{font-size:14px}
+/* Mobile nav */
+nav.bottom{display:none}
+@media (max-width:760px){
+ .tabs,.stamp,.info{display:none}
+ #segV{display:grid;grid-template-columns:repeat(4,1fr);width:100%}#segV .lg{display:none}#segV .st{display:inline}
+ .g2{grid-template-columns:1fr}
+ .row{grid-template-columns:22px 1fr auto;gap:10px}
+ .row .p{display:none}
+ .row .v{min-width:0}
+ .sec{grid-template-columns:1fr 90px 16px}.sec .fp{display:none}
+ .kp{grid-template-columns:repeat(2,1fr)}
+ .pc{grid-template-columns:1fr}
+ .sheet{margin:0;max-height:100vh;height:100%;border-radius:0;border:0;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+ nav.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--s1);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ nav.bottom button{flex:1;background:none;border:0;padding:8px 0 6px;color:var(--mute);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+ nav.bottom button[aria-current=page]{color:var(--acc)}
+ nav.bottom svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .mstamp{display:block!important}
+}
+@media (min-width:761px){body{padding-bottom:0}}
+.mstamp{display:none;font-size:12px;color:var(--mute);margin:0 0 12px}
+</style>
+</head>
+<body class="noai">
+<header class="top"><div class="wrap bar">
+ <div class="logo"><i><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-9"/></svg></i>Pulsar</div>
+ <div class="tabs" role="tablist" aria-label="Bereiche">
+  <button class="tab" role="tab" data-v="heute">Heute</button>
+  <button class="tab" role="tab" data-v="aktien">Aktien</button>
+  <button class="tab" role="tab" data-v="sektoren">Sektoren</button>
+ </div>
+ <div class="stamp" id="stamp"></div>
+ <button class="info" id="infoBtn" aria-label="So wird bewertet" title="So wird bewertet">i</button>
+</div></header>
+
+<main class="wrap">
+ <p class="mstamp" id="mstamp"></p>
+
+ <section class="view" id="v-heute" aria-label="Heute">
+  <div class="grid g2">
+   <div class="card">
+    <p class="lbl">Marktlage</p>
+    <h2 id="lt"></h2>
+    <p id="ltext" class="clamp"></p><button class="more" id="lmore" aria-expanded="false" aria-controls="ltext">Weiterlesen</button>
+    <p class="lbl" style="margin-top:16px">Ausblick</p>
+    <p id="lout" style="margin-top:0"></p>
+    <details><summary>Quellen</summary><ul class="links" id="llinks"></ul></details>
+    <div class="ai" style="margin-top:14px"><button class="btn ghost" id="mkt">Marktbriefing von Claude</button><div class="out" id="mktout"></div></div>
+   </div>
+   <div class="grid" style="align-content:start">
+    <div class="stats" id="stats"></div>
+    <div class="card">
+     <div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Top 5 Kaufkandidaten</h3><a href="#aktien/kauf" class="sm">Alle 10</a></div>
+     <p class="lead">Unterbewertet, Analysten-Kauf, kein hohes Risiko.</p>
+     <div class="list" id="top5"></div>
+    </div>
+    <div class="card">
+     <h3>Am stärksten überbewertet</h3>
+     <div class="list" id="worst"></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="view" id="v-aktien" aria-label="Aktien">
+  <h2>Aktien</h2>
+  <p class="lead" id="alead"></p>
+  <div class="tools">
+   <div class="seg" id="segV" role="group" aria-label="Urteil">
+    <button data-f="kauf"><span class="lg">Kaufkandidaten</span><span class="st">Top 10</span></button><button data-f="unter"><span class="lg">Unterbewertet</span><span class="st">Unter</span></button><button data-f="fair">Fair</button><button data-f="ueber"><span class="lg">Überbewertet</span><span class="st">Über</span></button>
+   </div>
+   <div class="seg" id="segX" role="group" aria-label="Börse"><button data-x="">Alle</button><button data-x="US">US</button><button data-x="Xetra">Xetra</button></div>
+  </div>
+  <div class="tools" style="margin-top:0">
+   <input type="search" id="q" placeholder="Aktie oder Firma suchen" aria-label="Suchen">
+   <select id="sort" aria-label="Sortieren"><option value="sk">Sortieren: Deutlichkeit</option><option value="up">Kursziel-Potenzial</option><option value="crv">Chance/Risiko</option><option value="fpe">Forward-KGV</option><option value="mcap">Börsenwert</option><option value="chg">Tagesveränderung</option></select>
+  </div>
+  <div class="card" style="padding:4px 14px"><div class="list" id="alist"></div></div>
+ </section>
+
+ <section class="view" id="v-sektoren" aria-label="Sektoren">
+  <div id="secList">
+   <h2>Sektoren</h2>
+   <div class="seg" id="segS" role="group" aria-label="Ansicht"><button data-s="" aria-pressed="true">Bewertung heute</button><button data-s="ausblick" aria-pressed="false">Ausblick 2027/28</button></div>
+   <div id="sHeute">
+    <p class="lead" style="margin-top:10px">Wie viele Aktien je Sektor unter-, fair oder überbewertet sind.</p>
+    <div class="card" style="padding:4px 14px;margin-top:14px"><div id="slist"></div></div>
+   </div>
+   <div id="sAus" hidden></div>
+  </div>
+  <div id="secDet" hidden></div>
+ </section>
+</main>
+
+<nav class="bottom" aria-label="Bereiche">
+ <button data-v="heute"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Heute</button>
+ <button data-v="aktien"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-9M15 7h5v5"/></svg>Aktien</button>
+ <button data-v="sektoren"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Sektoren</button>
+ <button id="infoBtn2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Methode</button>
+</nav>
+
+<button class="fab" id="fab" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>KI-Helfer</button>
+<div class="teaser" id="teaser" hidden><button class="tmain" id="teaserGo"><b>Hallo! 👋</b>Kann ich dir helfen? Frag mich zu Aktien, Sektoren oder der Marktlage.</button><button class="tx" id="teaserX" aria-label="Hinweis schließen">×</button></div>
+<dialog id="hdlg" class="helper" aria-label="KI-Helfer"><div class="sheet">
+ <div class="sh"><div><h2>KI-Helfer</h2><div class="hctx" id="hctx"></div></div><button class="x" data-hclose aria-label="Schließen">×</button></div>
+ <div class="hlog" id="hlog" aria-live="polite"></div>
+ <div class="chips" id="hchips"></div>
+ <form class="hform" id="hform"><textarea id="hin" rows="1" placeholder="Frag den KI-Helfer …" aria-label="Frage an Claude"></textarea><button class="btn" id="hsend">Senden</button></form>
+ <div class="hctx" id="hnote" style="margin-top:8px"></div>
+</div></dialog>
+<dialog id="dlg" aria-label="Aktie"><div class="sheet" id="sheet"></div></dialog>
+<dialog id="mdlg" aria-label="So wird bewertet"><div class="sheet method">
+ <div class="sh"><h2>So wird bewertet</h2><button class="x" data-close aria-label="Schließen">×</button></div>
+ <p><b>Urteil:</b> eine Punktwertung aus PEG, Forward-KGV, KUV, Abstand zum Analysten-Kursziel, Free-Cashflow-Rendite und Kurs-Buchwert. Unterbewertet heißt günstig gemessen an diesen Zahlen, nicht automatisch ein Kauf. Die Zahl 1 bis 10 zeigt, wie deutlich das Urteil ist.</p>
+ <p><b>KGV</b> Kurs/Gewinn je Aktie (unter 15 günstig, über 40 teuer). <b>KUV</b> Börsenwert/Umsatz, wichtig bei jungen Wachstumsfirmen. <b>KBV</b> Kurs/Buchwert, unter 1 heißt unter Substanzwert. <b>PEG</b> KGV geteilt durch erwartetes Gewinnwachstum, unter 1 ist attraktiv.</p>
+ <p><b>Kaufkandidaten:</b> unterbewertet, Analysten-Rating Kauf oder Starker Kauf, kein hohes Rechts- oder Governance-Risiko. Die Liste zeigt immer 10 Aktien, auch bei Filter US oder Xetra. Erfüllen weniger als 10 alle Kriterien, rücken die nächstbesten nach (nicht überbewertet, kein hohes Risiko) und sind als Nachrücker mit Grund markiert.</p>
+ <p><b>Chance/Risiko (CRV):</b> Chance ist der Abstand zum Kursziel der Analysten. Risiko ist ein geschätzter Rückschlag aus Grundrisiko, Rechts-, Governance- und Zollrisiken, Bewertung, Free Cashflow, Kursschwankung und Gegenwind aus verbundenen Branchen (etwa Zinsen, Öl, Zölle). Ab 2 gut, unter 1 überwiegt das Risiko.</p>
+ <p><b>Pro und Contra</b> entstehen automatisch aus den Kennzahlen und den recherchierten Risiken. <b>Alternativen</b> sind Aktien aus demselben Sektor, die gerade besser bewertet sind.</p>
+ <p>Auswahl: führende US-Werte je Sektor plus passende deutsche Aktien. Kurse in Handelswährung ($ bzw. € auf Xetra). Daten: <span id="src"></span>. Täglich vor 5 Uhr aktualisiert. Keine Anlageberatung.</p>
+</div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>/^https:\/\//.test(u)?u:'#';
+const nf=(v,d=1)=>v==null||isNaN(v)?'–':Number(v).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=v=>v==null?'–':(v>0?'+':'')+nf(v)+' %';
+const RT={SB:'Starker Kauf',B:'Kauf',H:'Halten',S:'Verkaufen',SS:'Starker Verkauf'};
+const VL={unter:'Unterbewertet',fair:'Fair bewertet',ueber:'Überbewertet'};
+let D=null,sample=null,F='kauf',X='',secOpen=null;
+
+function score(a){let s=0;
+  if(a.peg!=null){if(a.peg<1)s++;else if(a.peg>2.5)s--}
+  if(a.fpe!=null){if(a.fpe<15)s++;else if(a.fpe>40)s--}else s-=.5;
+  if(a.ps!=null&&a.ps>30)s--;
+  if(a.up!=null){if(a.up>30)s++;else if(a.up<5)s--}
+  if(a.fcf!=null){if(a.fcf>6)s++;else if(a.fcf<0)s-=.5}
+  if(a.pb!=null&&a.pb<1)s++;
+  return s}
+const verdict=a=>{const s=score(a);return s>=2?'unter':s<=-1?'ueber':'fair'};
+const fine=a=>score(a)+Math.max(-.5,Math.min(.5,(a.up??0)/200));
+const cl=v=>Math.max(1,Math.min(10,Math.round(v)));
+const skala=a=>{const v=verdict(a),f=fine(a);return v==='unter'?cl(1+(f-2)*3):v==='ueber'?cl(1+(-f-1)*2.5):cl(10-Math.abs(f-.5)*6)};
+const sekOf=t=>D.sektoren.find(s=>s.ticker.includes(t));
+const gef=id=>(D.verbindungen||[]).filter(x=>x.nach===id&&x.gefahr);
+const spill=t=>{const id=(sekOf(t)||{}).id;return (D.verbindungen||[]).filter(x=>x.nach===id).reduce((m,x)=>m+(x.druck<0?3:x.druck>0?-2:0),0)};
+const risk=(t,a)=>{const n=(D.notizen[t]||{}).stufe,v=verdict(a);let d=Math.max(0,spill(t))+10+(n==='hoch'?15:n==='mittel'?7:0)+(v==='ueber'?10:v==='fair'?4:0);
+  if(a.fpe==null||a.fpe>40)d+=5;if(a.fcf!=null&&a.fcf<0)d+=5;if(a.ps!=null&&a.ps>15)d+=5;d+=Math.min(10,Math.abs(a.ch1y||0)/10);d+=Math.min(0,spill(t));return Math.max(5,Math.round(d))};
+const crv=(t,a)=>a.up==null?null:Math.max(0,a.up)/risk(t,a);
+const crvT=x=>x==null?'keine Angabe':x>=2?'gutes Verhältnis':x>=1?'ausgeglichen':'Risiko überwiegt';
+const crvC=x=>x==null?'m':x>=2?'pos':x>=1?'mid':'neg';
+const EX=a=>a.cur==='€'?'Xetra':'US';
+const tk=t=>t.replace(/^etr\//,'');
+const cur=a=>a.cur||'$';
+const isPick=(t,a)=>verdict(a)==='unter'&&(D.notizen[t]||{}).stufe!=='hoch'&&(a.rating==='SB'||a.rating==='B')&&a.fpe!=null;
+const picks=()=>Object.entries(D.aktien).filter(([t,a])=>isPick(t,a)).sort((x,y)=>fine(y[1])-fine(x[1])||y[1].up-x[1].up);
+const byFine=(x,y)=>fine(y[1])-fine(x[1])||(y[1].up??0)-(x[1].up??0);
+const whyNot=(t,a)=>[verdict(a)!=='unter'?VL[verdict(a)].toLowerCase():'',!(a.rating==='SB'||a.rating==='B')?'Analysten: '+(RT[a.rating]||'k. A.'):'',a.fpe==null?'kein Gewinn absehbar':''].filter(Boolean).join(', ');
+const top10=x=>{const P=picks().filter(([t,a])=>!x||EX(a)===x).slice(0,10);if(P.length>=10)return P.map(e=>[...e,false]);
+  const have=new Set(P.map(e=>e[0]));const R=Object.entries(D.aktien).filter(([t,a])=>!have.has(t)&&(!x||EX(a)===x)&&verdict(a)!=='ueber'&&(D.notizen[t]||{}).stufe!=='hoch').sort(byFine).slice(0,10-P.length);
+  return P.map(e=>[...e,false]).concat(R.map(e=>[...e,true]))};
+const kgvT=v=>v==null?'kein Gewinn':v<15?'günstig':v<=25?'marktüblich':v<=40?'ambitioniert':'teuer';
+const kuvT=v=>v==null?'–':v<2?'niedrig':v<=6?'moderat':v<=15?'hoch':'sehr hoch';
+const kbvT=v=>v==null?'neg. Eigenkapital':v<1?'unter Substanz':v<=3?'moderat':v<=10?'hoch':'sehr hoch';
+const pegT=v=>v==null?'n. v.':v<1?'attraktiv':v<=2?'fair':'teuer';
+
+function proCon(t,a){const P=[],C=[],n=D.notizen[t]||{};
+  if(a.peg!=null)(a.peg<1?P:a.peg>2.5?C:[]).push(`PEG ${nf(a.peg,2)}: ${a.peg<1?'günstig gemessen am Gewinnwachstum':'teuer gemessen am Gewinnwachstum'}`);
+  if(a.fpe!=null){if(a.fpe<15)P.push(`Forward-KGV ${nf(a.fpe)}: niedrig bewertet`);else if(a.fpe>40)C.push(`Forward-KGV ${nf(a.fpe)}: viel Zukunft eingepreist`)}else C.push('Kein Gewinn absehbar, bewertet nur über den Umsatz');
+  if(a.up!=null){if(a.up>30)P.push(`Analysten sehen ${pct(a.up)} bis zum Kursziel`);else if(a.up<5)C.push(`Kaum Luft bis zum Kursziel (${pct(a.up)})`)}
+  if(a.fcf!=null){if(a.fcf>6)P.push(`Hohe Free-Cashflow-Rendite (${nf(a.fcf)} %)`);else if(a.fcf<0)C.push('Negativer Free Cashflow, verbrennt Geld')}
+  if(a.pb!=null&&a.pb<1)P.push(`Kurs unter Buchwert (KBV ${nf(a.pb,2)})`);
+  if(a.ps!=null&&a.ps>15)C.push(`Sehr hohes KUV (${nf(a.ps)})`);
+  if(a.revG!=null){if(a.revG>20)P.push(`Umsatz wächst stark (${pct(a.revG)})`);else if(a.revG<0)C.push(`Umsatz schrumpft (${pct(a.revG)})`)}
+  if(a.rating==='SB')P.push('Analysten: Starker Kauf');else if(a.rating==='H')C.push('Analysten raten nur zum Halten');
+  if(n.stufe==='hoch')C.push('Hohes Rechts- oder Governance-Risiko (siehe unten)');else if(n.stufe==='mittel')C.push('Mittleres Risiko laut Nachrichtenlage');
+  gef((sekOf(t)||{}).id).forEach(x=>C.push('Langfristig: '+x.gefahr));
+  if(a.price&&a.ma200){const d=(a.price/a.ma200-1)*100;if(d<-20)C.push(`Kurs ${nf(-d,0)} % unter dem 200-Tage-Schnitt, Abwärtstrend`);else if(d>0&&a.ma50&&a.price>a.ma50)P.push('Kurs über 50- und 200-Tage-Schnitt, intakter Trend')}
+  return{P,C}}
+function alts(t){const s=sekOf(t);if(!s)return[];const me=D.aktien[t],mf=fine(me);
+  return s.ticker.filter(x=>x!==t&&fine(D.aktien[x])>mf&&verdict(D.aktien[x])!=='ueber'&&(D.notizen[x]||{}).stufe!=='hoch').sort((x,y)=>fine(D.aktien[y])-fine(D.aktien[x])).slice(0,3)}
+function outlook(a){const v=verdict(a);
+  let s=`Umsatz ${pct(a.revG)}${a.epsG!=null?`, Gewinn je Aktie ${pct(a.epsG)}`:''} zum Vorjahr. Analysten: ${RT[a.rating]||'keine Angabe'}, Kursziel ${a.pt==null?'k. A.':nf(a.pt,2)+' '+cur(a)}. `;
+  s+=v==='unter'?'Die Zahlen preisen wenig Wachstum ein: eine Chance, wenn die Prognosen halten.':v==='ueber'?'Viel Zukunft ist schon im Kurs, Enttäuschungen würden hart bestraft.':'Kurs und Erwartungen sind im Gleichgewicht.';return s}
+
+function row(t,i,extra){const a=D.aktien[t],v=verdict(a);
+  return `<button class="row" data-t="${esc(t)}"><span class="n">${i??''}</span><span class="t"><b>${esc(tk(t))}</b><span class="ex">${EX(a)}</span><div>${esc(a.name)}</div></span><span class="p">${nf(a.price,2)} ${cur(a)}<div class="${a.chg>=0?'pos':'neg'}">${pct(a.chg)}</div></span><span class="v"><span class="badge b-${v}">${VL[v]} ${skala(a)}/10</span><div>${extra??('Kursziel '+pct(a.up))}</div></span></button>`}
+const bindRows=root=>root.querySelectorAll('.row').forEach(b=>b.addEventListener('click',()=>openStock(b.dataset.t)));
+
+function heute(){const L=D.lage;$('#lt').textContent=L.titel;$('#ltext').textContent=L.text;$('#lout').textContent=L.ausblick;
+  $('#llinks').innerHTML=(L.links||[]).map(([t,u])=>`<li><a href="${esc(okUrl(u))}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('');
+  const vs=Object.values(D.aktien).map(verdict);
+  $('#stats').innerHTML=[['unter','pos'],['fair','mid'],['ueber','neg']].map(([k,c])=>`<button class="stat" data-f="${k}"><b class="${c}">${vs.filter(v=>v===k).length}</b><span>${VL[k]}</span></button>`).join('');
+  $$('#stats .stat').forEach(b=>b.addEventListener('click',()=>{location.hash='aktien/'+b.dataset.f}));
+  $('#top5').innerHTML=top10('').slice(0,5).map(([t,a],i)=>row(t,i+1,`CRV ${nf(crv(t,a),1)} · Ziel ${pct(a.up)}`)).join('');bindRows($('#top5'));
+  const w=Object.entries(D.aktien).filter(([t,a])=>verdict(a)==='ueber').sort((x,y)=>fine(x[1])-fine(y[1])).slice(0,5);
+  $('#worst').innerHTML=w.map(([t],i)=>row(t,i+1)).join('');bindRows($('#worst'))}
+
+function aktien(){const q=$('#q').value.trim().toLowerCase(),sk=$('#sort').value;
+  let L=F==='kauf'?top10(X):Object.entries(D.aktien).filter(([t,a])=>verdict(a)===F);
+  if(X&&F!=='kauf')L=L.filter(([t,a])=>EX(a)===X);
+  if(q)L=L.filter(([t,a])=>tk(t).toLowerCase().includes(q)||a.name.toLowerCase().includes(q));
+  const key={sk:([t,a])=>F==='ueber'?-fine(a):F==='fair'?skala(a):fine(a),up:([t,a])=>a.up??-1e9,crv:([t,a])=>crv(t,a)??-1e9,fpe:([t,a])=>-(a.fpe??1e9),mcap:([t,a])=>a.mcap,chg:([t,a])=>a.chg??0}[sk];
+  if(!(F==='kauf'&&sk==='sk'))L=[...L].sort((x,y)=>key(y)-key(x));
+  const txt={kauf:`Die 10 besten Kaufkandidaten${X?' an der Börse '+X:''}: unterbewertet, Analysten-Kauf, kein hohes Risiko.`,unter:'Günstig gemessen an Gewinn, Wachstum, Cashflow und Kursziel.',fair:'Kurs und Erwartungen im Gleichgewicht.',ueber:'Viel Zukunft schon im Kurs. Hier lohnt der Blick auf die Alternativen.'}[F];
+  $('#alead').textContent=txt+` ${L.length} ${L.length===1?'Aktie':'Aktien'}.`;
+  const nr=L.filter(e=>e[2]).length;if(nr)$('#alead').textContent+=` ${L.length-nr} erfüllen alle Kriterien, ${nr} ${nr===1?'rückt':'rücken'} als nächstbeste nach (markiert).`;
+  $('#alist').innerHTML=L.length?L.map(([t,a,n],i)=>row(t,i+1,n?`Nachrücker: ${whyNot(t,a)}`:sk==='crv'||F==='kauf'?`CRV ${nf(crv(t,a),1)} · Ziel ${pct(a.up)}`:sk==='fpe'?`Fwd-KGV ${nf(a.fpe)}`:undefined)).join(''):'<p class="m" style="padding:14px 4px">Keine Aktie gefunden.</p>';
+  bindRows($('#alist'))}
+
+function secStats(s){const A=s.ticker.map(t=>D.aktien[t]),vs=A.map(verdict);const v=A.map(a=>a.fpe).filter(x=>x!=null).sort((a,b)=>a-b);
+  return{u:vs.filter(x=>x==='unter').length,f:vs.filter(x=>x==='fair').length,o:vs.filter(x=>x==='ueber').length,n:A.length,fpe:v.length?v[Math.floor(v.length/2)]:null,avg:A.reduce((m,a)=>m+score(a),0)/A.length}}
+function sektoren(){const S=[...D.sektoren].map(s=>[s,secStats(s)]).sort((a,b)=>b[1].avg-a[1].avg);
+  $('#slist').innerHTML=S.map(([s,st])=>`<button class="sec" data-id="${esc(s.id)}"><span><b>${esc(s.name)}</b><div class="sm m">${st.u} unter · ${st.f} fair · ${st.o} über${gef(s.id).length?' · <span class="mid">⚠ langfristige Gefahr</span>':''}</div></span><span class="mix" title="Anteil unter/fair/über"><i style="width:${st.u/st.n*100}%;background:var(--pos)"></i><i style="width:${st.f/st.n*100}%;background:var(--mid)"></i><i style="width:${st.o/st.n*100}%;background:var(--neg)"></i></span><span class="fp sm m" style="text-align:right">KGV ${nf(st.fpe)}</span><span class="chev">›</span></button>`).join('');
+  $$('#slist .sec').forEach(b=>b.addEventListener('click',()=>{location.hash='sektoren/'+b.dataset.id}))}
+const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const mIdx=s=>{const[y,m]=s.split('-').map(Number);return(y-2027)*12+m-1};
+const mTxt=s=>{const[y,m]=s.split('-').map(Number);return MON[m-1]+' '+y};
+function ausTop(ids){const T=[];ids.forEach(id=>{const s=D.sektoren.find(x=>x.id===id);if(s)T.push(...s.ticker)});
+  return[...new Set(T)].filter(t=>D.aktien[t]&&verdict(D.aktien[t])!=='ueber'&&(D.notizen[t]||{}).stufe!=='hoch').sort((x,y)=>fine(D.aktien[y])-fine(D.aktien[x])).slice(0,3)}
+function ausblick(){const A=D.ausblick2j,el=$('#sAus');if(!A||!A.top){el.innerHTML='<p class="lead" style="margin-top:10px">Noch kein Ausblick vorhanden.</p>';return}
+  const sn=id=>(D.sektoren.find(x=>x.id===id)||{}).name||id;
+  const bars=A.top.map((x,i)=>{const a=Math.max(0,mIdx(x.von)),b=Math.min(23,mIdx(x.bis));return`<button class="tlr" data-i="${i}" aria-label="${i+1}. ${esc(x.titel)}: ${esc(mTxt(x.von))} bis ${esc(mTxt(x.bis))}"><span><b>${i+1}. ${esc(x.titel)}</b><small>${esc(mTxt(x.von))} – ${esc(mTxt(x.bis))}</small></span><span class="tlg" aria-hidden="true"><i style="grid-column:${a+1}/${b+2}"></i></span></button>`}).join('');
+  el.innerHTML=`<p class="lead" style="margin-top:10px">Die 5 Sektoren mit den besten Aussichten für 2027 und 2028, und ungefähr wann der Rückenwind am stärksten sein dürfte.</p>
+   <div class="card tl"><div class="tlh"><span></span><div><div class="tly"><span>2027</span><span>2028</span></div><div class="tlq"><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span></div></div></div>${bars}</div>
+   ${A.top.map((x,i)=>{const T=ausTop(x.sektoren);return`<div class="card aus" id="aus${i}"><h3><span class="rk">${i+1}</span>${esc(x.titel)}</h3><div class="when">Wann: ${esc(x.zeit)}</div><p>${esc(x.text)}</p><div class="rs"><b>Risiko:</b> ${esc(x.risiko)}</div>
+    <div class="chips" style="margin-top:12px">${x.sektoren.map(id=>`<button class="chip" data-sec="${esc(id)}">Sektor ${esc(sn(id))} ›</button>`).join('')}</div>
+    ${T.length?`<div class="sm m">Am besten bewertet in diesen Sektoren (nicht überbewertet, kein hohes Risiko):</div><div class="list">${T.map((t,j)=>row(t,j+1)).join('')}</div>`:''}</div>`}).join('')}
+   <div class="src">${esc(A.hinweis)}<br>Stand ${esc(new Date(A.stand).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}))}. Quellen: ${A.quellen.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a>`).join(' · ')}</div>`;
+  $$('#sAus .list').forEach(bindRows);
+  $$('#sAus .chip[data-sec]').forEach(b=>b.addEventListener('click',()=>{location.hash='sektoren/'+b.dataset.sec}));
+  $$('#sAus .tlr').forEach(b=>b.addEventListener('click',()=>{const c=$('#aus'+b.dataset.i);c.scrollIntoView({behavior:'smooth',block:'start'})}))}
+function showS(aus){$$('#segS button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.s==='ausblick')===aus));$('#sHeute').hidden=aus;$('#sAus').hidden=!aus;if(aus)ausblick()}
+function sector(id){const s=D.sektoren.find(x=>x.id===id);if(!s){$('#secDet').hidden=true;$('#secList').hidden=false;return}
+  $('#secList').hidden=true;const el=$('#secDet');el.hidden=false;
+  const T=[...s.ticker].sort((x,y)=>fine(D.aktien[y])-fine(D.aktien[x]));
+  el.innerHTML=`<button class="back" id="secBack">‹ Alle Sektoren</button><div class="card"><h2>${esc(s.name)}</h2><p>${esc(s.text)}</p>${gef(s.id).map(x=>`<div class="warn">⚠ Langfristige Gefahr: ${esc(x.gefahr)}</div>`).join('')}
+   <div class="ai" style="margin-top:12px"><button class="btn ghost" id="secAi">Sektor-Briefing von Claude</button><div class="out" id="secOut"></div></div></div>
+   <div class="card" style="padding:4px 14px;margin-top:14px"><div class="list" id="secRows">${T.map((t,i)=>row(t,i+1)).join('')}</div></div>`;
+  bindRows($('#secRows'));$('#secBack').addEventListener('click',()=>{location.hash='sektoren'});
+  $('#secAi').addEventListener('click',e=>askSector(s,e.target,$('#secOut')))}
+
+function openStock(t){const a=D.aktien[t];if(!a)return;const v=verdict(a),n=D.notizen[t]||{},{P,C}=proCon(t,a),x=crv(t,a),r=risk(t,a),ch=Math.max(0,a.up??0),tot=ch+r||1,al=alts(t),s=sekOf(t);
+  const news=(n.news||[]).map(([ti,u])=>`<li><a href="${esc(okUrl(u))}" target="_blank" rel="noopener">${esc(ti)}</a></li>`).join('')+`<li><a href="${esc(okUrl(a.url||'https://stockanalysis.com/stocks/'+t.toLowerCase()+'/'))}" target="_blank" rel="noopener">Alle Kennzahlen zu ${esc(tk(t))} (Stock Analysis)</a></li>`;
+  $('#sheet').innerHTML=`<div class="sh"><div><h2>${esc(tk(t))} <span class="ex">${EX(a)}</span></h2><div class="m sm">${esc(a.name)} · ${esc(s?s.name:'')} · ${nf(a.mcap,a.mcap<10?1:0)} Mrd. ${cur(a)}</div></div><button class="x" data-close aria-label="Schließen">×</button></div>
+   <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:12px"><span class="price">${nf(a.price,2)} ${cur(a)}</span><span class="${a.chg>=0?'pos':'neg'}">${pct(a.chg)} heute</span><span class="m sm">${pct(a.ch1y)} in 12 Monaten</span></div>
+   <div style="margin-top:10px"><span class="badge b-${v}">${VL[v]} · ${skala(a)}/10</span> <span class="sm m">Analysten: ${esc(RT[a.rating]||'k. A.')} · Kursziel ${a.pt==null?'k. A.':nf(a.pt,2)+' '+cur(a)} (${pct(a.up)})</span></div>
+   <div class="card chart"><div class="chh"><div class="seg" id="chSeg" role="group" aria-label="Zeitraum">${CHR.map(k=>`<button data-r="${k}" aria-pressed="${k===chR}">${k}</button>`).join('')}</div><span id="chChg" class="sm"></span></div><div class="chw" id="chW"><div class="chmsg">Chart wird geladen …</div></div><div class="chx sm m"><span id="chA"></span><span id="chB"></span></div></div>
+   <div class="kp"><div><b>${nf(a.fpe)}</b><span>Forward-KGV · ${kgvT(a.fpe)}</span></div><div><b>${nf(a.pe)}</b><span>KGV · ${kgvT(a.pe)}</span></div><div><b>${nf(a.ps)}</b><span>KUV · ${kuvT(a.ps)}</span></div><div><b>${nf(a.pb,a.pb!=null&&a.pb<1?2:1)}</b><span>KBV · ${kbvT(a.pb)}</span></div>
+    <div><b>${nf(a.peg,2)}</b><span>PEG · ${pegT(a.peg)}</span></div><div><b>${a.pe?nf(a.price/a.pe,2)+' '+cur(a):'–'}</b><span>Gewinn je Aktie</span></div><div><b>${nf(a.fcf)} %</b><span>FCF-Rendite</span></div><div><b>${pct(a.revG)}</b><span>Umsatzwachstum</span></div></div>
+   <div class="pc"><div class="card" style="padding:14px"><h3 class="pos">Was dafür spricht</h3><ul>${P.length?P.map(x=>`<li>${esc(x)}</li>`).join(''):'<li class="m">Keine klaren Stärken in den Kennzahlen</li>'}</ul></div>
+    <div class="card" style="padding:14px"><h3 class="neg">Was dagegen spricht</h3><ul>${C.length?C.map(x=>`<li>${esc(x)}</li>`).join(''):'<li class="m">Keine klaren Schwächen in den Kennzahlen</li>'}</ul></div></div>
+   <div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;gap:8px"><h3>Chance / Risiko</h3><b class="${crvC(x)}">CRV ${nf(x,1)} · ${crvT(x)}</b></div><div class="meter"><i style="width:${r/tot*100}%;background:var(--neg)"></i><i style="width:${ch/tot*100}%;background:var(--pos)"></i></div><div class="sm m" style="display:flex;justify-content:space-between"><span>Risiko ca. −${r} %</span><span>Chance ${pct(a.up)}</span></div></div>
+   <p style="margin-top:14px">${esc(outlook(a))}</p>
+   <div class="riskbox ${esc(n.stufe||'')}"><b>Risiko${n.stufe?' '+esc(n.stufe):''}:</b> ${esc(n.risiko||'In der Recherche keine akuten Governance- oder Rechtsmeldungen gefunden.')}</div>
+   ${al.length?`<h3 style="margin-top:16px">Alternativen im Sektor</h3><p class="lead">Gerade besser bewertet als ${esc(tk(t))}.</p><div class="list" id="altRows">${al.map((y,i)=>row(y,i+1)).join('')}</div>`:''}
+   <details><summary>Nachrichten und Quellen</summary><ul class="links">${news}</ul></details>
+   <div class="ai" style="margin-top:14px"><button class="btn" id="stAi">Mit Claude tiefer analysieren</button> <button class="btn ghost" id="stHelp" type="button">KI-Helfer fragen</button><div class="out" id="stOut"></div></div>`;
+  const dl=$('#dlg');dl.dataset.t=t;if(!dl.open)dl.showModal();$('#sheet').scrollTop=0;
+  dl.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>dl.close()));
+  if($('#altRows'))bindRows($('#altRows'));
+  $('#stAi').addEventListener('click',e=>askStock(t,e.target,$('#stOut')));$('#stHelp').addEventListener('click',openHelper);
+  $$('#chSeg button').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;chR=b.dataset.r;$$('#chSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawChart(t)}));
+  drawChart(t)}
+
+// Charts (Wunsch 19.12.2026): Kursverläufe aus charts/<kürzel>.json, täglich vom GitHub-Lauf über Yahoo erzeugt.
+const CHR=['1T','1W','1M','3M','1J','Max'],CH_BASE='https://tanedloshaj-droid.github.io/watchtower-app/pulsar/charts/',chCache={};let chR='1T';
+const chartFile=t=>t.replace('/','_').replace(/\./g,'-')+'.json';
+async function loadChart(t){if(t in chCache)return chCache[t];
+  for(const base of ['charts/',CH_BASE]){try{const r=await fetch(base+chartFile(t),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&typeof j==='object')return chCache[t]=j}}catch(e){}}
+  return chCache[t]=null}
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const fdt=(sec,r)=>{const d=new Date(sec*1000),hm=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  return r==='1T'?hm:r==='1W'?WD[d.getDay()]+' '+hm:d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'})};
+async function drawChart(t){if(!$('#chW'))return;const a=D.aktien[t],c=await loadChart(t);const w=$('#chW');
+  if(!w||$('#dlg').dataset.t!==t)return;
+  if(!c){w.innerHTML=`<div class="chmsg">${location.hostname.endsWith('github.io')?'Für diese Aktie gibt es noch keinen Kursverlauf. Er kommt mit dem nächsten Börsenlauf.':'Kursverlauf hier nicht verfügbar. In der Handy-App sind die Charts dabei.'}</div>`;$('#chChg').textContent='';$('#chA').textContent='';$('#chB').textContent='';$$('#chSeg button').forEach(b=>{b.disabled=true});return}
+  $$('#chSeg button').forEach(b=>{b.disabled=!(c[b.dataset.r]&&c[b.dataset.r].length>1)});
+  if(!(c[chR]&&c[chR].length>1)){chR=CHR.find(k=>c[k]&&c[k].length>1)||chR;$$('#chSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===chR))}
+  const P=c[chR]||[];if(P.length<2){w.innerHTML='<div class="chmsg">Keine Kursdaten für diesen Zeitraum.</div>';return}
+  const pc=chR==='1T'&&c.pc?c.pc:null,base=pc||P[0][1],last=P[P.length-1][1],ch=(last/base-1)*100,col=ch>=0?'var(--pos)':'var(--neg)';
+  const ys=P.map(p=>p[1]).concat(pc?[pc]:[]),lo=Math.min(...ys),hi=Math.max(...ys),pad=(hi-lo)*.08||hi*.01,y0=lo-pad,y1=hi+pad;
+  const lg=chR==='Max'&&lo>0&&hi/lo>10,f=v=>lg?Math.log(v):v,l0=lg?Math.log(lo)-(Math.log(hi)-Math.log(lo))*.06:y0,l1=lg?Math.log(hi)+(Math.log(hi)-Math.log(lo))*.06:y1;
+  const W=600,H=190,X=i=>i/(P.length-1)*W,Y=v=>H-(f(v)-l0)/(l1-l0)*H;
+  const d=P.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(''),gid='g'+Math.random().toString(36).slice(2,7);
+  w.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" tabindex="0" role="img" aria-label="Kursverlauf ${chR}: von ${nf(P[0][1],2)} auf ${nf(last,2)} ${cur(a)} (${pct(ch)}), Hoch ${nf(hi,2)}, Tief ${nf(lo,2)}. Pfeiltasten zeigen einzelne Kurse."><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".22"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+   ${pc?`<line x1="0" x2="${W}" y1="${Y(pc)}" y2="${Y(pc)}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`:''}
+   <path d="${d}L${W} ${H}L0 ${H}Z" fill="url(#${gid})"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+   <line id="chV" y1="0" y2="${H}" stroke="var(--mute)" stroke-width="1" vector-effect="non-scaling-stroke" style="display:none"/></svg>
+   <span class="yl" style="top:${Y(hi)/H*100}%;transform:translateY(-50%)">${nf(hi,2)}</span><span class="yl" style="top:${Y(lo)/H*100}%;transform:translateY(-50%)">${nf(lo,2)}</span>${pc?`<span class="yl" style="top:${Y(pc)/H*100}%;left:0;right:auto;transform:translateY(-50%)">Vortag ${nf(pc,2)}</span>`:''}<i id="chDot"></i><div id="chTip" role="status" aria-live="polite"></div>`;
+  $('#chChg').innerHTML=`<b class="${ch>=0?'pos':'neg'}">${ch>=0?'▲':'▼'} ${ch>=1000?'× '+nf(last/base,0):pct(ch)}</b> <span class="m">${chR==='1T'?'zum Vortag':'im Zeitraum'}${lg?' · log. Skala':''}</span>`;
+  $('#chA').textContent=fdt(P[0][0],chR);$('#chB').textContent=fdt(P[P.length-1][0],chR)+' · '+nf(last,2)+' '+cur(a);
+  const sv=w.querySelector('svg'),tip=$('#chTip'),vl=$('#chV'),tf=chR==='1T'?'1T':chR==='1W'?'1W':'1J';
+  const dot=$('#chDot');let ki=P.length-1;
+  const at=i=>{ki=i;const r=sv.getBoundingClientRect(),px=X(i);vl.setAttribute('x1',px);vl.setAttribute('x2',px);vl.style.display='';
+    dot.style.display='block';dot.style.left=px/W*100+'%';dot.style.top=Y(P[i][1])/H*100+'%';
+    const d=(P[i][1]/base-1)*100;tip.style.display='block';tip.textContent=`${nf(P[i][1],2)} ${cur(a)} · ${fdt(P[i][0],tf)}${Math.abs(d)<1000?' · '+pct(d):''}`;
+    const hw=tip.offsetWidth/2+2;tip.style.left=Math.max(hw,Math.min(r.width-hw,px/W*r.width))+'px'};
+  const mv=e=>{const r=sv.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;at(Math.max(0,Math.min(P.length-1,Math.round(cx/r.width*(P.length-1)))))};
+  const out=()=>{vl.style.display='none';tip.style.display='none';dot.style.display='none'};
+  sv.addEventListener('keydown',e=>{const st=e.shiftKey?10:1;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();at(Math.max(0,Math.min(P.length-1,ki+(e.key==='ArrowRight'?st:-st))))}else if(e.key==='Home'){at(0)}else if(e.key==='End'){at(P.length-1)}});
+  sv.addEventListener('focus',()=>at(ki));sv.addEventListener('blur',out);
+  sv.addEventListener('pointermove',mv);sv.addEventListener('pointerdown',mv);sv.addEventListener('pointerleave',out);sv.addEventListener('touchmove',mv,{passive:true});sv.addEventListener('touchend',out)}
+
+function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm,'<b>$1</b>')}
+const CL_MAX=6500,claudeLink=p=>'https://claude.ai/new?q='+encodeURIComponent(p.length>CL_MAX?p.slice(0,CL_MAX-1800)+' … '+p.slice(-1800):p);
+const openClaude=p=>window.open(claudeLink(p),'_blank','noopener');
+async function ask(prompt,btn,out){if(!sample){openClaude(prompt);return}const old=btn.textContent;btn.disabled=true;btn.textContent='Claude denkt …';out.textContent='…';
+  try{const r=await sample(prompt,{modelTier:'default',onText:({text})=>{out.innerHTML=md(text)}});out.innerHTML=md(r.text)}
+  catch(e){out.textContent=e&&e.code==='rate_limited'?'Gerade zu viele Anfragen, bitte gleich nochmal.':e&&e.code==='not_granted'?'Claude-Analysen sind für diese Ansicht nicht freigegeben.':'Die Analyse ist fehlgeschlagen, bitte erneut versuchen.'}
+  finally{btn.disabled=false;btn.textContent=old}}
+const ctx=()=>`Du bist ein nüchterner Aktienanalyst und schreibst auf Deutsch, locker aber präzise, ohne Anlageberatung. Datenstand: ${D.stand}, ${D.kurse}.\nMarktlage: ${D.lage.text}\nMakro-Faktoren, die du in Urteil und Ausblick ausdrücklich berücksichtigst (Zölle, Zinsen, Währung, Politik): ${(D.makro||[]).join(' | ')}\nSektor-Zusammenhänge (druck +1 hilft, -1 belastet gerade; berücksichtige Folgeeffekte): ${(D.verbindungen||[]).map(x=>x.von+'→'+x.nach+' ('+x.druck+'): '+x.text).join(' | ')}\n${D.ausblick2j?'Top-5-Sektoren-Ausblick 2027/28 der App: '+D.ausblick2j.top.map((x,i)=>(i+1)+'. '+x.titel+' ('+x.zeit+')').join(' | ')+'\n':''}`;
+function askStock(t,btn,out){const a=D.aktien[t],n=D.notizen[t]||{},{P,C}=proCon(t,a);
+  ask(`${ctx()}Aktie ${tk(t)} (${a.name}, Währung ${cur(a)}). Kennzahlen (JSON, Prozentwerte in %, Börsenwert in Mrd.): ${JSON.stringify(a)}\nRegel-Urteil der App: ${VL[verdict(a)]}. Pro: ${P.join('; ')}. Contra: ${C.join('; ')}.\nBekannte Risiken/News: ${JSON.stringify(n)}\nAlternativen im Sektor laut App: ${alts(t).map(tk).join(', ')||'keine'}\n\nSchreib eine kompakte Analyse mit ## Überschriften: Kurzfazit, Bewertung (KGV, KUV, KBV, PEG einordnen), Was stimmt und was nicht, Risiken inkl. Governance und Recht, Alternativen, Ausblick 12 Monate, Urteil. Max. 300 Wörter, markiere Unsicheres, keine Tabellen.`,btn,out)}
+function askSector(s,btn,out){const rows=s.ticker.map(t=>({t:tk(t),...D.aktien[t],urteil:VL[verdict(D.aktien[t])]}));
+  ask(`${ctx()}Sektor ${s.name}. Einschätzung der App: ${s.text}\nAktien (JSON): ${JSON.stringify(rows)}\n\nSchreib ein Sektor-Briefing mit ## Überschriften: Lage im Sektor, Ranking der Aktien von attraktiv bis unattraktiv (je 1 Satz), Treiber und Risiken, Ausblick 12 Monate. Max. 260 Wörter, keine Tabellen.`,btn,out)}
+
+function show(){const h=decodeURIComponent(location.hash.slice(1)),[v,arg]=h.split('/');const view=['heute','aktien','sektoren'].includes(v)?v:'heute';
+  $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+view));
+  $$('[role=tab][data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));$$('nav.bottom [data-v]').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(view==='aktien'){if(['kauf','unter','fair','ueber'].includes(arg))F=arg;$$('#segV button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===F));aktien()}
+  if(view==='sektoren'){if(arg&&arg!=='ausblick')sector(arg);else{$('#secDet').hidden=true;$('#secList').hidden=false;showS(arg==='ausblick')}}
+  scrollTo(0,0)}
+
+function render(){const d=new Date(D.stand),st=`Stand ${d.toLocaleString('de-DE',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'})} Uhr`;
+  $('#stamp').innerHTML=`${esc(st)}<br>${esc(D.kurse)}`;$('#mstamp').textContent=st+' · '+D.kurse;$('#src').textContent=D.quelle;
+  heute();sektoren();$$('#segX button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===X));show()}
+
+$$('[role=tab][data-v],nav.bottom [data-v]').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.v}));
+$$('#segV button').forEach(b=>b.addEventListener('click',()=>{location.hash='aktien/'+b.dataset.f}));
+$$('#segX button').forEach(b=>b.addEventListener('click',()=>{X=b.dataset.x;$$('#segX button').forEach(y=>y.setAttribute('aria-pressed',y===b));aktien()}));
+$('#q').addEventListener('input',aktien);$('#sort').addEventListener('change',aktien);
+const openM=()=>{const m=$('#mdlg');m.showModal();m.querySelector('[data-close]').onclick=()=>m.close()};
+$('#infoBtn').addEventListener('click',openM);$('#infoBtn2').addEventListener('click',openM);
+$$('dialog').forEach(dl=>dl.addEventListener('click',e=>{if(e.target===dl)dl.close()}));
+addEventListener('hashchange',()=>{if(D)show()});
+$$('#segS button').forEach(b=>b.addEventListener('click',()=>{location.hash='sektoren'+(b.dataset.s?'/'+b.dataset.s:'')}));
+$('#mkt').addEventListener('click',e=>{const rows=D.sektoren.map(s=>({sektor:s.name,...secStats(s)}));ask(`${ctx()}Ausblick: ${D.lage.ausblick}\nSektorstatistik (u/f/o = Anzahl unter/fair/über, fpe = Median Forward-KGV): ${JSON.stringify(rows)}\n\nErkläre einem Privatanleger in max. 200 Wörtern mit ## Überschriften: Was ist gerade los, welche Sektoren wirken günstig oder teuer, worauf in den nächsten Wochen achten. Keine Anlageberatung, keine Tabellen.`,e.target,$('#mktout'))});
+// KI-Helfer (Wunsch 19.12.2026): Chat mit Claude über die App-Daten. In der Claude-App live (sample), sonst öffnet er Claude mit fertiger Frage.
+let hFocus=null;const hHist=[];
+const hData=()=>Object.entries(D.aktien).map(([t,a])=>[tk(t),EX(a),(sekOf(t)||{}).name,VL[verdict(a)],a.price,a.fpe,a.peg,a.ps,a.up,a.rating,a.ch1y].join('|')).join('\n');
+const hFocusTxt=()=>{if(!hFocus)return'';const a=D.aktien[hFocus],n=D.notizen[hFocus]||{},{P,C}=proCon(hFocus,a);
+  return `\nDer Nutzer schaut gerade auf ${tk(hFocus)} (${a.name}). Kennzahlen: ${JSON.stringify(a)}. Urteil der App: ${VL[verdict(a)]}. Pro: ${P.join('; ')}. Contra: ${C.join('; ')}. Risiko: ${n.risiko||'keine Meldungen'}. Alternativen: ${alts(hFocus).map(tk).join(', ')||'keine'}.`};
+const hTop=()=>top10('').map(e=>tk(e[0])).join(', ');
+function hPrompt(q,full){
+  const head=`Du bist der KI-Helfer der Aktien-App "Pulsar Aktienradar". Antworte auf Deutsch, kurz, klar und freundlich, ohne Anlageberatung (Hinweis höchstens einmal kurz). Nutze die App-Daten, nenne Zahlen konkret und erfinde keine. Wenn etwas nicht in den Daten steht, sag das.\n`;
+  const base=full?ctx()+`\nTop-10-Kaufkandidaten der App: ${hTop()}\nAlle Aktien (Kürzel|Börse|Sektor|Urteil|Kurs|Fwd-KGV|PEG|KUV|Kursziel-Abstand %|Rating|12 Monate %):\n${hData()}`
+    :`Datenstand: ${D.stand}, ${D.kurse}.\nMarktlage: ${D.lage.titel}. ${D.lage.text}\nMakro: ${(D.makro||[]).join(' | ')}\nTop-10-Kaufkandidaten der App: ${hTop()}`;
+  const hist=hHist.slice(-8).map(m=>(m.r==='u'?'Nutzer: ':'Helfer: ')+m.t).join('\n');
+  return head+base+hFocusTxt()+(hist?`\n\nBisheriges Gespräch:\n${hist}`:'')+`\n\nNeue Frage des Nutzers: ${q}`}
+function hMsg(r,t){const d=document.createElement('div');d.className='msg '+r;d.innerHTML=r==='c'?md(t):esc(t);$('#hlog').appendChild(d);$('#hlog').scrollTop=1e9;return d}
+function hChips(){const T=hFocus?tk(hFocus):null;
+  const Q=T?[`Lohnt sich ${T} gerade?`,`Was spricht gegen ${T}?`,`Bessere Alternativen zu ${T}?`,`Erklär mir die Kennzahlen von ${T} einfach`]
+    :['Was sind heute die besten Kaufkandidaten?','Welche Sektoren leiden gerade unter den Zinsen?','Erklär mir KGV, KUV und PEG einfach','Was bedeutet die Marktlage für mich?'];
+  $('#hchips').innerHTML=Q.map(q=>`<button class="chip" type="button">${esc(q)}</button>`).join('');
+  $$('#hchips .chip').forEach(b=>b.addEventListener('click',()=>hAsk(b.textContent)))}
+async function hAsk(q){q=q.trim();if(!q)return;$('#hin').value='';
+  if(!sample){openClaude(hPrompt(q,false));hMsg('u',q);hMsg('c','Ich habe Claude mit deiner Frage und den wichtigsten App-Daten geöffnet.');return}
+  hMsg('u',q);const out=hMsg('c','…'),btn=$('#hsend');btn.disabled=true;
+  try{const r=await sample(hPrompt(q,true),{modelTier:'default',onText:({text})=>{out.innerHTML=md(text);$('#hlog').scrollTop=1e9}});out.innerHTML=md(r.text);hHist.push({r:'u',t:q},{r:'c',t:r.text})}
+  catch(e){out.textContent=e&&e.code==='rate_limited'?'Gerade zu viele Anfragen, bitte gleich nochmal.':e&&e.code==='not_granted'?'Claude ist für diese Ansicht nicht freigegeben.':'Das hat nicht geklappt, bitte erneut versuchen.'}
+  finally{btn.disabled=false}}
+function openHelper(){const dl=$('#dlg');hFocus=dl.open&&dl.dataset.t?dl.dataset.t:null;
+  $('#hctx').textContent=hFocus?`Kontext: ${tk(hFocus)} · ${D.aktien[hFocus].name}`:`Kontext: ganze App · ${Object.keys(D.aktien).length} Aktien`;
+  $('#hnote').textContent=sample?'Antworten kommen live von Claude und nutzen alle App-Daten. Keine Anlageberatung.':'Senden öffnet Claude mit deiner Frage und den wichtigsten App-Daten. Keine Anlageberatung.';
+  $('#hsend').textContent=sample?'Senden':'In Claude fragen ↗';
+  if(!$('#hlog').children.length)hMsg('c',hFocus?`Hallo! Frag mich alles zu ${tk(hFocus)}: Bewertung, Risiken, Alternativen.`:'Hallo! Ich kenne alle Aktien, Urteile und die Marktlage der App. Was möchtest du wissen?');
+  hChips();const h=$('#hdlg');if(!h.open)h.showModal();setTimeout(()=>$('#hin').focus(),50)}
+const hideTeaser=()=>{$('#teaser').hidden=true;try{sessionStorage.setItem('pulsarTeaser','1')}catch(e){}};
+$('#fab').addEventListener('click',()=>{hideTeaser();openHelper()});
+$('#teaserGo').addEventListener('click',()=>{hideTeaser();openHelper()});$('#teaserX').addEventListener('click',hideTeaser);
+setTimeout(()=>{let seen=false;try{seen=sessionStorage.getItem('pulsarTeaser')}catch(e){}if(!seen&&!$('#hdlg').open&&!$('#dlg').open)$('#teaser').hidden=false},2500);
+$$('[data-hclose]').forEach(b=>b.addEventListener('click',()=>$('#hdlg').close()));
+$('#hform').addEventListener('submit',e=>{e.preventDefault();hAsk($('#hin').value)});
+$('#hin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();hAsk($('#hin').value)}});
+$('#lmore').addEventListener('click',e=>{const o=$('#ltext').classList.toggle('open');e.target.textContent=o?'Weniger':'Weiterlesen';e.target.setAttribute('aria-expanded',o)});
+fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j;render()}).catch(()=>{$('#mstamp').textContent='Daten konnten nicht geladen werden. Bitte Seite neu laden.';$('#stamp').textContent='Daten nicht geladen'});
+if(window.claude&&claude.use)claude.use('sample').then(s=>{if(s){sample=s;document.body.classList.remove('noai')}}).catch(()=>{});
+}
+</script>
+</body>
+</html>
